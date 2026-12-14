@@ -14,10 +14,8 @@
       "!dist",
       "!build",
       "!**/generated",
-      "!**/ui"
-    ],
-    "excludes": [
-      "**/CHANGELOG.md"
+      "!**/ui",
+      "!**/CHANGELOG.md"
     ]
   },
   "formatter": {
