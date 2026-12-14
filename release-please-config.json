@@ -1,0 +1,29 @@
+{
+  "packages": {
+    "apps/dashboard": {
+      "release-type": "node",
+      "package-name": "@board/dashboard",
+      "changelog-path": "apps/dashboard/CHANGELOG.md"
+    },
+    "apps/bot": {
+      "release-type": "node",
+      "package-name": "@board/bot",
+      "changelog-path": "apps/bot/CHANGELOG.md"
+    },
+    "packages/prisma": {
+      "release-type": "node",
+      "package-name": "@board/prisma",
+      "changelog-path": "packages/prisma/CHANGELOG.md"
+    },
+    "packages/growi": {
+      "release-type": "node",
+      "package-name": "@board/growi",
+      "changelog-path": "packages/growi/CHANGELOG.md"
+    },
+    "packages/shared": {
+      "release-type": "node",
+      "package-name": "@board/shared",
+      "changelog-path": "packages/shared/CHANGELOG.md"
+    }
+  }
+}
