@@ -8,8 +8,7 @@
     "lint:fix": "biome check . --write",
     "format": "biome format --write"
   },
-  "devDependencies": {
-  },
+  "devDependencies": {},
   "peerDependencies": {
     "typescript": "^5"
   },
