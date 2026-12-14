@@ -19,13 +19,14 @@
     },
     "apps/bot": {
       "name": "@board/bot",
+      "version": "1.0.0",
       "dependencies": {
         "discord.js": "^14",
       },
     },
     "apps/dashboard": {
       "name": "@board/dashboard",
-      "version": "1.6.16",
+      "version": "1.7.2",
       "dependencies": {
         "@base-ui/react": "^1.6.0",
         "@board/prisma": "workspace:*",
@@ -68,6 +69,7 @@
         "@types/pg": "^8.20.0",
         "@types/react": "^19.2.17",
         "@types/react-dom": "^19.2.3",
+        "dotenv": "^17.4.2",
         "prisma": "^7.8.0",
         "tailwindcss": "^4.3.2",
         "tsx": "^4.23.0",
@@ -76,6 +78,7 @@
     },
     "packages/growi": {
       "name": "@board/growi",
+      "version": "1.0.0",
       "dependencies": {
         "@growi/sdk-typescript": "^1.12.0",
       },
@@ -88,6 +91,7 @@
     },
     "packages/prisma": {
       "name": "@board/prisma",
+      "version": "1.0.0",
       "dependencies": {
         "@prisma/adapter-pg": "^7.8.0",
         "@prisma/client": "^7.8.0",
@@ -102,6 +106,7 @@
     },
     "packages/shared": {
       "name": "@board/shared",
+      "version": "1.0.1",
       "dependencies": {
         "@board/prisma": "workspace:*",
       },
