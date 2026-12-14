@@ -26,5 +26,6 @@
       "types": "./src/classes/index.ts",
       "default": "./src/classes/index.ts"
     }
-  }
+  },
+  "version": "1.0.0"
 }

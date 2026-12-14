@@ -32,5 +32,6 @@
       "types": "./src/client.ts",
       "default": "./src/client.ts"
     }
-  }
+  },
+  "version": "1.0.0"
 }
