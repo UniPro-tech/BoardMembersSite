@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.0...dashboard-v1.7.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* resolve biome lint errors in existing code ([4a9fb82](https://github.com/UniPro-tech/BoardMembersSite/commit/4a9fb82e3917603dc03629ff56682712a25fc6ff))
+
 ## [1.7.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.6.16...dashboard-v1.7.0) (2026-12-14)
 
 
