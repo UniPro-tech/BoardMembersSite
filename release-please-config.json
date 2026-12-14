@@ -2,12 +2,12 @@
   "packages": {
     "apps/dashboard": {
       "release-type": "node",
-      "package-name": "@board/dashboard",
+      "package-name": "dashboard",
       "changelog-path": "apps/dashboard/CHANGELOG.md"
     },
     "apps/bot": {
       "release-type": "node",
-      "package-name": "@board/bot",
+      "package-name": "bot",
       "changelog-path": "apps/bot/CHANGELOG.md"
     },
     "packages/prisma": {

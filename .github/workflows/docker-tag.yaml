@@ -3,8 +3,8 @@ name: Docker Build and Push
 on:
   push:
     tags:
-      - "apps/dashboard/v*"
-      - "apps/bot/v*"
+      - "dashboard-v*"
+      - "bot-v*"
 
 concurrency:
   group: docker-build-${{ github.ref }}
@@ -28,8 +28,8 @@ jobs:
       - name: Extract service & version
         run: |
           REF=${GITHUB_REF#refs/tags/}
-          SERVICE=$(echo $REF | cut -d'/' -f2)
-          VERSION=$(echo $REF | cut -d'/' -f3 | sed 's/^v//')
+          SERVICE=$(echo $REF | cut -d'-' -f1)
+          VERSION=$(echo $REF | cut -d'-' -f2 | sed 's/^v//')
 
           echo "SERVICE=$SERVICE" >> $GITHUB_ENV
           echo "VERSION=$VERSION" >> $GITHUB_ENV
