@@ -4,7 +4,6 @@ on:
   push:
     tags:
       - "dashboard-v*"
-      - "bot-v*"
 
 concurrency:
   group: docker-build-${{ github.ref }}
