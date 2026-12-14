@@ -24,4 +24,4 @@ jobs:
         with:
           version: latest
       - name: Run Biome
-        run: pnpm run --sequential --workspaces lint
+        run: pnpm -r run lint
