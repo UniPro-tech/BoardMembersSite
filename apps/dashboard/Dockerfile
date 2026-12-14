@@ -41,9 +41,6 @@ COPY apps/dashboard ./
 
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 
-# Generate Prisma client (Prisma 8 uses contract emit instead of generate)
-RUN bun x prisma contract emit
-
 ENV NODE_ENV=production
 
 # Next.js collects completely anonymous telemetry data about general usage.
