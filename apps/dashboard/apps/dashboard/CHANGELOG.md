@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.2...dashboard-v1.7.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* update Prisma command for Prisma 8 compatibility ([32e7f13](https://github.com/UniPro-tech/BoardMembersSite/commit/32e7f13ae98730ba47064c7c9fdb01e88bb1ff21))
+
 ## [1.7.2](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.1...dashboard-v1.7.2) (2026-12-14)
 
 
