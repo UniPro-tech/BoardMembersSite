@@ -22,7 +22,7 @@ COPY packages/shared ./packages/shared
 
 # Install project dependencies with frozen lockfile for reproducible builds
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-  bun install --no-save --frozen-lockfile --filter=@board/dashboard...
+  bun install --no-save --frozen-lockfile
 
 # ============================================
 # Stage 2: Build Next.js application in standalone mode
