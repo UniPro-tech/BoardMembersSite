@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.4](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.3...dashboard-v1.7.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* add dotenv to dashboard devDependencies for Prisma config ([f4ed2cb](https://github.com/UniPro-tech/BoardMembersSite/commit/f4ed2cbcf4d6e54fcb3112b98dce48f4bc46d98c))
+
 ## [1.7.3](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.2...dashboard-v1.7.3) (2026-12-14)
 
 
