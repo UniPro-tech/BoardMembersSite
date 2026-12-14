@@ -19,8 +19,6 @@ jobs:
           node-version: 20
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
       - name: Setup Biome
         uses: biomejs/setup-biome@4c91541eaada48f67d7dbd7833600ce162b68f51 # v2
         with:
