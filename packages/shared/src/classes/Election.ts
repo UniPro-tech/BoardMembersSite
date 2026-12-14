@@ -220,7 +220,7 @@ export class Election {
     candidatesWithVotes.sort((a, b) => b.votes - a.votes);
     // 定員以上の候補者がいる場合、定員に入る最後の候補者と同数の票を得ている候補者がいるか確認
     if (capacity < candidatesWithVotes.length) {
-      const lastWinnerVotes = candidatesWithVotes[capacity - 1]!.votes;
+      const lastWinnerVotes = candidatesWithVotes[capacity - 1]?.votes;
       // 定員に入る最後の候補者と同数の票を得ている候補者がいる場合、同数の票を得ている候補者は全員落選とする
       const hasTie = candidatesWithVotes
         .slice(capacity)
@@ -305,7 +305,7 @@ export class Election {
       votes: votesCounts[idx] || 0,
     }));
     candidatesWithVotes.sort((a, b) => b.votes - a.votes);
-    const lastWinnerVotes = candidatesWithVotes[this.capacity - 1]!.votes;
+    const lastWinnerVotes = candidatesWithVotes[this.capacity - 1]?.votes;
     const runoffCandidates = candidatesWithVotes
       .filter((item) => item.votes === lastWinnerVotes)
       .map((item) => item.candidate);

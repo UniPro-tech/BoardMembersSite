@@ -43,7 +43,7 @@ export function ElectionList({
 
   const { data: session } = useSession();
 
-  const router = useRouter();
+  const _router = useRouter();
 
   return (
     <Card className="mt-10 max-w-6xl">

@@ -12,11 +12,11 @@ import {
 
 export default function SearchHeader({
   election,
-  setAndSearchQuery,
+  _setAndSearchQuery,
   setOrSearchQuery,
 }: {
   election: ElectionDTO;
-  setAndSearchQuery: Dispatch<SetStateAction<Prisma.CandidateWhereInput[]>>;
+  _setAndSearchQuery: Dispatch<SetStateAction<Prisma.CandidateWhereInput[]>>;
   setOrSearchQuery: Dispatch<SetStateAction<Prisma.CandidateWhereInput[]>>;
 }) {
   return (

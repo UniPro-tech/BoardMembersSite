@@ -53,7 +53,7 @@ export function CandidateList({
     fetchData();
   }, [andSearchQuery, orSearchQuery, election.id]);
 
-  const router = useRouter();
+  const _router = useRouter();
 
   return (
     <Card className="mt-10 max-w-6xl">
