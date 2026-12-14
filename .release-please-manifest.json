@@ -1,0 +1,7 @@
+{
+  "apps/dashboard": "1.6.16",
+  "apps/bot": "0.0.0",
+  "packages/prisma": "0.0.0",
+  "packages/growi": "0.0.0",
+  "packages/shared": "0.0.0"
+}
