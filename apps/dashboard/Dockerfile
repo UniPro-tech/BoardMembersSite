@@ -11,7 +11,7 @@ RUN corepack enable
 WORKDIR /app
 
 # Copy root package files for workspace resolution
-COPY package.json pnpm-lock.yaml* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
 
 # Copy dashboard package.json
 COPY apps/dashboard/package.json ./apps/dashboard/package.json
@@ -38,8 +38,15 @@ WORKDIR /app
 # Copy project dependencies from dependencies stage
 COPY --from=dependencies /app/node_modules ./node_modules
 
+# Copy workspace config files for pnpm workspace resolution
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
+
 # Copy application source code
-COPY apps/dashboard ./
+COPY apps/dashboard ./apps/dashboard
+
+# Copy workspace packages needed by dashboard
+COPY packages/prisma ./packages/prisma
+COPY packages/shared ./packages/shared
 
 # Re-install to rebuild workspace symlinks (next, etc.)
 RUN pnpm install --no-frozen-lockfile
@@ -54,7 +61,7 @@ ENV NODE_ENV=production
 # ENV NEXT_TELEMETRY_DISABLED=1
 
 # Build Next.js application
-RUN pnpm run build
+RUN pnpm --filter @board/dashboard run build
 
 # ============================================
 # Stage 3: Run Next.js application
