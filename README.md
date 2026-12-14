@@ -36,9 +36,3 @@ packages/growi/    # Growi クライアント
 packages/shared/   # 共有クラス
 kustomizations/    # Kubernetes マニフェスト
 ```
-
-## デプロイ
-
-Vercel へのデプロイを想定しています。
-
-[Next.js deployment documentation](https://nextjs.org/docs/deployment)
