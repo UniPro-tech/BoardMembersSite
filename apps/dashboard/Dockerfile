@@ -39,6 +39,10 @@ COPY --from=dependencies /app/node_modules ./node_modules
 # Copy application source code
 COPY apps/dashboard ./
 
+# Re-install to rebuild workspace symlinks (next, etc.)
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+  bun install --no-save --frozen-lockfile
+
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 
 ENV NODE_ENV=production
