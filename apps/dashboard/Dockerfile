@@ -10,12 +10,19 @@ FROM oven/bun:1 AS dependencies
 # Set working directory
 WORKDIR /app
 
-# Copy package-related files first to leverage Docker's caching mechanism
+# Copy root package files for workspace resolution
 COPY package.json bun.lock* ./
+
+# Copy dashboard package.json
+COPY apps/dashboard/package.json ./apps/dashboard/package.json
+
+# Copy workspace packages needed by dashboard
+COPY packages/prisma ./packages/prisma
+COPY packages/shared ./packages/shared
 
 # Install project dependencies with frozen lockfile for reproducible builds
 RUN --mount=type=cache,target=/root/.bun/install/cache \
-  bun install --no-save --frozen-lockfile
+  bun install --no-save --frozen-lockfile --filter=@board/dashboard...
 
 # ============================================
 # Stage 2: Build Next.js application in standalone mode
@@ -30,7 +37,7 @@ WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 
 # Copy application source code
-COPY . .
+COPY apps/dashboard ./
 
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 
