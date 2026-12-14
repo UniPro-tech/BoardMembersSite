@@ -1,15 +1,16 @@
 {
   "name": "boardmember-system",
   "private": true,
+  "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "db:types:generate": "dotenv -e .env -- bun run --config='bunfig.toml' -F @board/prisma db:types:generate",
-    "db:migrate:dev": "dotenv -e .env -- bun run --config='bunfig.toml' -F @board/prisma db:migrate:dev",
-    "db:migrate:deploy": "dotenv -e .env -- bun run --config='bunfig.toml' -F @board/prisma db:migrate:deploy",
-    "db:studio": "dotenv -e .env -- bun run --config='bunfig.toml' -F @board/prisma db:studio",
-    "dev": "dotenv -e .env -- bun run --config='bunfig.toml' -F @board/dashboard dev",
-    "lint": "bun run --config='bunfig.toml' --sequential --workspaces lint",
-    "lint:fix": "bun run --config='bunfig.toml' --sequential --workspaces lint:fix",
-    "format": "bun run --config='bunfig.toml' --sequential --workspaces format"
+    "db:types:generate": "dotenv -e .env -- pnpm --filter @board/prisma run db:types:generate",
+    "db:migrate:dev": "dotenv -e .env -- pnpm --filter @board/prisma run db:migrate:dev",
+    "db:migrate:deploy": "dotenv -e .env -- pnpm --filter @board/prisma run db:migrate:deploy",
+    "db:studio": "dotenv -e .env -- pnpm --filter @board/prisma run db:studio",
+    "dev": "dotenv -e .env -- pnpm --filter @board/dashboard run dev",
+    "lint": "pnpm run --sequential --workspaces lint",
+    "lint:fix": "pnpm run --sequential --workspaces lint:fix",
+    "format": "pnpm run --sequential --workspaces format"
   },
   "workspaces": [
     "apps/*",

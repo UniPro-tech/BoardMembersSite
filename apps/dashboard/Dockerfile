@@ -2,16 +2,16 @@
 # Stage 1: Dependencies Installation Stage
 # ============================================
 
-# This Dockerfile.bun is specifically configured for projects using Bun
-# For npm/pnpm or yarn, refer to the Dockerfile instead
+FROM node:20-slim AS dependencies
 
-FROM oven/bun:1 AS dependencies
+# Enable corepack for pnpm
+RUN corepack enable
 
 # Set working directory
 WORKDIR /app
 
 # Copy root package files for workspace resolution
-COPY package.json bun.lock* ./
+COPY package.json pnpm-lock.yaml* ./
 
 # Copy dashboard package.json
 COPY apps/dashboard/package.json ./apps/dashboard/package.json
@@ -21,14 +21,16 @@ COPY packages/prisma ./packages/prisma
 COPY packages/shared ./packages/shared
 
 # Install project dependencies with frozen lockfile for reproducible builds
-RUN --mount=type=cache,target=/root/.bun/install/cache \
-  bun install --no-save --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 # ============================================
 # Stage 2: Build Next.js application in standalone mode
 # ============================================
 
-FROM oven/bun:1 AS builder
+FROM node:20-slim AS builder
+
+# Enable corepack for pnpm
+RUN corepack enable
 
 # Set working directory
 WORKDIR /app
@@ -40,8 +42,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY apps/dashboard ./
 
 # Re-install to rebuild workspace symlinks (next, etc.)
-RUN --mount=type=cache,target=/root/.bun/install/cache \
-  bun install --no-save --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 
@@ -53,13 +54,16 @@ ENV NODE_ENV=production
 # ENV NEXT_TELEMETRY_DISABLED=1
 
 # Build Next.js application
-RUN bun run build
+RUN pnpm run build
 
 # ============================================
 # Stage 3: Run Next.js application
 # ============================================
 
-FROM oven/bun:1 AS runner
+FROM node:20-slim AS runner
+
+# Enable corepack for pnpm
+RUN corepack enable
 
 # Set working directory
 WORKDIR /app
@@ -69,38 +73,33 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-# Next.js collects completely anonymous telemetry data about general usage.
-# Learn more here: https://nextjs.org/telemetry
-# Uncomment the following line in case you want to disable telemetry during the run time.
-# ENV NEXT_TELEMETRY_DISABLED=1
-
 # Copy production assets
-COPY --from=builder --chown=bun:bun /app/public ./public
+COPY --from=builder --chown=node:node /app/public ./public
 
 # Set the correct permission for prerender cache
 RUN mkdir .next
-RUN chown bun:bun .next
+RUN chown node:node .next
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
-COPY --from=builder --chown=bun:bun /app/.next/standalone ./
-COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
 # If you want to persist the fetch cache generated during the build so that
 # cached responses are available immediately on startup, uncomment this line:
-# COPY --from=builder --chown=bun:bun /app/.next/cache ./.next/cache
+# COPY --from=builder --chown=node:node /app/.next/cache ./.next/cache
 
 # Copy the Prisma schema to migrate
-COPY --from=builder --chown=bun:bun /app/prisma ./prisma
-COPY --from=builder --chown=bun:bun /app/prisma.config.ts ./prisma.config.ts
-RUN bun add prisma
+COPY --from=builder --chown=node:node /app/prisma ./prisma
+COPY --from=builder --chown=node:node /app/prisma.config.ts ./prisma.config.ts
+RUN pnpm add prisma
 RUN chmod -R 777 /app/node_modules
 
 # Switch to non-root user for security best practices
-USER bun
+USER node
 
 # Expose port 3000 to allow HTTP traffic
 EXPOSE 3000
 
-# Start Next.js standalone server with Bun
-CMD ["sh", "-c", "bun x prisma migrate deploy && bun server.js"]
+# Start Next.js standalone server with pnpm
+CMD ["sh", "-c", "pnpm dlx prisma migrate deploy && pnpm start"]
