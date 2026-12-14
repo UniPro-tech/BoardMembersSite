@@ -16,5 +16,6 @@
   },
   "dependencies": {
     "@growi/sdk-typescript": "^1.12.0"
-  }
+  },
+  "version": "1.0.0"
 }
