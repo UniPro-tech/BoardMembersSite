@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.1...dashboard-v1.7.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* resolve Docker build workspace dependency error ([4a8407f](https://github.com/UniPro-tech/BoardMembersSite/commit/4a8407f3ec935404f46e0ec78faf1d36a09c1d7c))
+
 ## [1.7.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.0...dashboard-v1.7.1) (2026-12-14)
 
 
