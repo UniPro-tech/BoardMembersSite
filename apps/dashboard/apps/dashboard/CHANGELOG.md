@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.8](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.7...dashboard-v1.7.8) (2026-12-15)
+
+
+### Bug Fixes
+
+* update Dockerfile to use Node 24 and adjust output paths; update package dependencies and pnpm version; add launch configuration for dashboard development ([fa762a0](https://github.com/UniPro-tech/BoardMembersSite/commit/fa762a0d6ddb1ad1a8c91bcbb8794e03bbaccf6b))
+
 ## [1.7.7](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.6...dashboard-v1.7.7) (2026-12-15)
 
 
