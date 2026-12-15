@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.16](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.15...dashboard-v1.7.16) (2026-12-15)
+
+
+### Bug Fixes
+
+* **docker:** update prisma installation command to include @prisma/engines ([a0057d6](https://github.com/UniPro-tech/BoardMembersSite/commit/a0057d6c764f81f5545aad2c115053a5c3c49e45))
+
 ## [1.7.15](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.14...dashboard-v1.7.15) (2026-12-15)
 
 
