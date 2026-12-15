@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.10](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.9...dashboard-v1.7.10) (2026-12-15)
+
+
+### Bug Fixes
+
+* release please ([b9a12ef](https://github.com/UniPro-tech/BoardMembersSite/commit/b9a12efd670d1d84449928f215b0bc5146a22e9d))
+
 ## [1.7.9](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.8...dashboard-v1.7.9) (2026-12-15)
 
 
