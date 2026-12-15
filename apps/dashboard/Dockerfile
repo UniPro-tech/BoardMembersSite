@@ -99,7 +99,7 @@ COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone ./
 COPY --from=builder --chown=node:node /app/packages/prisma/prisma ./packages/prisma/prisma
 COPY --from=builder --chown=node:node /app/packages/prisma/prisma.config.ts ./packages/prisma/prisma.config.ts
 COPY --from=builder --chown=node:node /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
-RUN pnpm add prisma
+RUN pnpm add prisma --workspace-root
 RUN chmod -R 777 /app/node_modules
 
 # Switch to non-root user for security best practices
