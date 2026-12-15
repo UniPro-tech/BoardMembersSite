@@ -33,8 +33,8 @@ export function LoginForm({
                   onClick={async (e) => {
                     e.preventDefault();
                     setIsLoading(true);
-                    await signIn.oauth2({
-                      providerId: "unique",
+                    await signIn.social({
+                      provider: "unique",
                       callbackURL: `${window.location.origin}${redirect || ""}`,
                     });
                   }}

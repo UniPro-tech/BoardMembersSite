@@ -2,6 +2,8 @@ import type { CandidateDTO, VoteDTO } from "@board/shared/classes";
 import { useRouter } from "next/navigation";
 import type { Dispatch, SetStateAction } from "react";
 import { toast } from "sonner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -10,8 +12,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
-import { Button } from "../../ui/button";
 import { voteAction } from "./server/vote-Action";
 
 export function CandidateItem({

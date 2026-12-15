@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type * as z from "zod";
-import { Button } from "../../ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -15,13 +15,13 @@ import {
   FieldLabel,
   FieldSet,
   FieldTitle,
-} from "../../ui/field";
+} from "@/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupText,
   InputGroupTextarea,
-} from "../../ui/input-group";
+} from "@/components/ui/input-group";
 import { standAction } from "./server/action";
 import { formSchema } from "./shared/schema";
 
