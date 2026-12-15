@@ -8,6 +8,6 @@ spec:
     - namePattern: "boardmembers-site"
       images:
         - alias: "boardmembers"
-          imageName: "registry.uniproject.jp/infra/boardmembers:x.x.x"
+          imageName: "registry.uniproject.jp/infra/board-dashboard:x.x.x"
           commonUpdateSettings:
             updateStrategy: "semver"
