@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.6](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.5...dashboard-v1.7.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* **dashboard:** fix Dockerfile prisma config path for runner stage ([bcbfdca](https://github.com/UniPro-tech/BoardMembersSite/commit/bcbfdcac876bb8ec12c29093fb500425b9e69bdd))
+
 ## [1.7.5](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.4...dashboard-v1.7.5) (2026-12-15)
 
 
