@@ -23,8 +23,8 @@ export default function SignInPageClient({
     e.preventDefault();
     setError(null);
 
-    await signIn.oauth2({
-      providerId: "unique",
+    await signIn.social({
+      provider: "unique",
       callbackURL: `${window.location.origin}${redirectUrl || ""}`,
     });
   }
