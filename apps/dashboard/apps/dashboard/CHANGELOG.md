@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.15](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.14...dashboard-v1.7.15) (2026-12-15)
+
+
+### Bug Fixes
+
+* **dashboard:** use Prisma 7 CLI for migrate deploy in Dockerfile ([ed85772](https://github.com/UniPro-tech/BoardMembersSite/commit/ed85772c411ade85f9fcc69daf88b81114964c85))
+
 ## [1.7.14](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.13...dashboard-v1.7.14) (2026-12-15)
 
 
