@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.7.5](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.4...dashboard-v1.7.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* correct import path case for election-create-form ([eb376b2](https://github.com/UniPro-tech/BoardMembersSite/commit/eb376b217c35c124f0d9d1dc64ab3f2390b1c45d))
+* correct import path case for forms components ([7757ef1](https://github.com/UniPro-tech/BoardMembersSite/commit/7757ef1efa9f06250e6072206c00aff8d2a1b4af))
+* install all workspace dependencies in Docker build ([d389b5b](https://github.com/UniPro-tech/BoardMembersSite/commit/d389b5b96e197157e40d1d45e2b6ff3c06d6cbe4))
+* rebuild workspace symlinks in Docker builder stage ([021f7a1](https://github.com/UniPro-tech/BoardMembersSite/commit/021f7a1d13f99b555e2009081509c4646caed70a))
+* remove genericOAuthClient from client plugins ([0fd6990](https://github.com/UniPro-tech/BoardMembersSite/commit/0fd69909ac374665c89ebecd71eefd104fa6803f))
+* rename CandidateJSON to CandidateDTO in shared classes ([f57286d](https://github.com/UniPro-tech/BoardMembersSite/commit/f57286dfd63096582cfb59f6da7258246f5b0c04))
+* skip prisma contract emit in Docker build ([9e271e4](https://github.com/UniPro-tech/BoardMembersSite/commit/9e271e4264116fec2c12472f6f010a7af77a417e))
+* update signIn API for better-auth v1.7 ([239efec](https://github.com/UniPro-tech/BoardMembersSite/commit/239efec5678bae6bf398147765c287594cf07520))
+* use named import for ElectionCreateForm ([f8f4386](https://github.com/UniPro-tech/BoardMembersSite/commit/f8f4386f47fc20e9c371640029e0f825efad742e))
+* use toJson instead of toJSON for Prisma candidate ([79f9bb9](https://github.com/UniPro-tech/BoardMembersSite/commit/79f9bb9ad5f12b6d7b03e0df610ac6445c0bb4e3))
+
 ## [1.7.4](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.3...dashboard-v1.7.4) (2026-12-14)
 
 

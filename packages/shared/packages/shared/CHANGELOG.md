@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.1...shared-v1.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* format empty devDependencies as {} in packages/shared/package.json ([ed8525b](https://github.com/UniPro-tech/BoardMembersSite/commit/ed8525b13a8817be2a37b361b15cc660754e719c))
+
 ## [1.0.1](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.0...shared-v1.0.1) (2026-12-14)
 
 
