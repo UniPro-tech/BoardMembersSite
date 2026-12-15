@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.7](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.6...dashboard-v1.7.7) (2026-12-15)
+
+
+### Bug Fixes
+
+* **dashboard:** fix Dockerfile standalone output paths for monorepo structure ([d596427](https://github.com/UniPro-tech/BoardMembersSite/commit/d5964274b41bf8a480c5cf3d04e9f99148f4a76f))
+
 ## [1.7.6](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.5...dashboard-v1.7.6) (2026-12-15)
 
 
