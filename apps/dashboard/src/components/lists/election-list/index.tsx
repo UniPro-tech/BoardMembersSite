@@ -6,6 +6,8 @@ import { UserRoundPlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CreateElectionButton from "@/components/buttons/create-election";
+import { ElectionItem } from "@/components/items/election-item";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Empty,
   EmptyDescription,
@@ -15,8 +17,6 @@ import {
 } from "@/components/ui/empty";
 import { ItemGroup } from "@/components/ui/item";
 import { useSession } from "@/libs/auth-client";
-import { ElectionItem } from "../../items/election-item";
-import { Card, CardContent } from "../../ui/card";
 import SearchHeader from "./search-header";
 import { searchElection } from "./server/searchAction";
 

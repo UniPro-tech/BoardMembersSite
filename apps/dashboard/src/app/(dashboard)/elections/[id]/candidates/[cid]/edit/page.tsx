@@ -131,7 +131,7 @@ export default async function ElectionEditPage({
       </Typography>
       <CandidateEditForm
         electionId={election.id}
-        candidate={candidate.toJson()}
+        candidate={await candidate.toJson()}
         isAdmin={user.role === "admin"}
       />
     </Stack>

@@ -40,7 +40,7 @@ export const auth = betterAuth({
               email: userInfo.email,
               name: userInfo.name,
               image: userInfo.picture,
-              emailVerified: userInfo.email_verified,
+              emailVerified: Boolean(userInfo.email_verified),
               roles: userInfo.roles || [],
             };
           },
@@ -50,8 +50,10 @@ export const auth = betterAuth({
               name: profile.name,
               email: profile.email,
               image: profile.image,
-              emailVerified: profile.email_verified,
-              role: profile.roles.includes("admin") ? "admin" : "user",
+              emailVerified: Boolean(profile.email_verified),
+              role: (profile.roles as string[]).includes("admin")
+                ? "admin"
+                : "user",
               accountId: profile.sub,
             };
           },

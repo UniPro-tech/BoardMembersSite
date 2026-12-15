@@ -1,6 +1,7 @@
 import type { ElectionDTO } from "@board/shared/classes";
 import { VoteIcon } from "lucide-react";
 import Link from "next/link";
+import ElectionStatusTip from "@/components/badges/election-status";
 import {
   Item,
   ItemContent,
@@ -8,7 +9,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import ElectionStatusTip from "../badges/election-status";
 
 export function ElectionItem({ election }: { election: ElectionDTO }) {
   return (

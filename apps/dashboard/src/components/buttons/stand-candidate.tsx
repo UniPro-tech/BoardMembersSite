@@ -2,7 +2,7 @@
 
 import type { ElectionDTO } from "@board/shared/classes";
 import { useRouter } from "next/navigation";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 
 export default function StandCandidateButton({
   election,

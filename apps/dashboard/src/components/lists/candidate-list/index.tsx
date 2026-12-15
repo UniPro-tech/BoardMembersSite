@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import StandCandidateButton from "@/components/buttons/stand-candidate";
 import { CandidateItem } from "@/components/items/candidate-item";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -16,7 +17,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { ItemGroup } from "@/components/ui/item";
-import { Card, CardContent } from "../../ui/card";
 import SearchHeader from "./search-header";
 import { searchCandidate } from "./server/searchAction";
 
@@ -59,7 +59,7 @@ export function CandidateList({
     <Card className="mt-10 max-w-6xl">
       <SearchHeader
         election={election}
-        setAndSearchQuery={setAndSearchQuery}
+        _setAndSearchQuery={setAndSearchQuery}
         setOrSearchQuery={setOrSearchQuery}
       />
       <CardContent>
