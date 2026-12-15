@@ -81,7 +81,7 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
 # Copy production assets
-COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/apps/dashboard/public ./public
 
 # Set the correct permission for prerender cache
 RUN mkdir .next
@@ -89,12 +89,11 @@ RUN chown node:node .next
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
-COPY --from=builder --chown=node:node /app/.next/standalone ./
-COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone ./
 
 # If you want to persist the fetch cache generated during the build so that
 # cached responses are available immediately on startup, uncomment this line:
-# COPY --from=builder --chown=node:node /app/.next/cache ./.next/cache
+# COPY --from=builder --chown=node:node /app/apps/dashboard/.next/cache ./.next/cache
 
 # Copy the Prisma schema to migrate
 COPY --from=builder --chown=node:node /app/packages/prisma/prisma ./packages/prisma/prisma
@@ -109,4 +108,4 @@ USER node
 EXPOSE 3000
 
 # Start Next.js standalone server with pnpm
-CMD ["sh", "-c", "pnpm dlx prisma migrate deploy --schema packages/prisma/prisma/schema.prisma && pnpm start"]
+CMD ["sh", "-c", "pnpm dlx prisma migrate deploy --schema packages/prisma/prisma/schema.prisma && node server.js"]
