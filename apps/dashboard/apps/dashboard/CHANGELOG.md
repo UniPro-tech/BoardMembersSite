@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.9](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.8...dashboard-v1.7.9) (2026-12-15)
+
+
+### Bug Fixes
+
+* versionを発火させたい ([a20f5f8](https://github.com/UniPro-tech/BoardMembersSite/commit/a20f5f8f76e985236c8a03b2ebbad79729c98ebc))
+
 ## [1.7.8](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.7...dashboard-v1.7.8) (2026-12-15)
 
 
