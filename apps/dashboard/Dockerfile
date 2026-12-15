@@ -97,8 +97,8 @@ COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 # COPY --from=builder --chown=node:node /app/.next/cache ./.next/cache
 
 # Copy the Prisma schema to migrate
-COPY --from=builder --chown=node:node /app/prisma ./prisma
-COPY --from=builder --chown=node:node /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder --chown=node:node /app/packages/prisma/prisma ./packages/prisma/prisma
+COPY --from=builder --chown=node:node /app/packages/prisma/prisma.config.ts ./packages/prisma/prisma.config.ts
 RUN pnpm add prisma
 RUN chmod -R 777 /app/node_modules
 
@@ -109,4 +109,4 @@ USER node
 EXPOSE 3000
 
 # Start Next.js standalone server with pnpm
-CMD ["sh", "-c", "pnpm dlx prisma migrate deploy && pnpm start"]
+CMD ["sh", "-c", "pnpm dlx prisma migrate deploy --schema packages/prisma/prisma/schema.prisma && pnpm start"]
