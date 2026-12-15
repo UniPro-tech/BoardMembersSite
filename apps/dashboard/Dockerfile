@@ -2,7 +2,7 @@
 # Stage 1: Dependencies Installation Stage
 # ============================================
 
-FROM node:20-slim AS dependencies
+FROM node:24-slim AS dependencies
 
 # Enable corepack for pnpm
 RUN corepack enable
@@ -67,7 +67,7 @@ RUN pnpm --filter @board/dashboard run build
 # Stage 3: Run Next.js application
 # ============================================
 
-FROM node:20-slim AS runner
+FROM node:24-slim AS runner
 
 # Enable corepack for pnpm
 RUN corepack enable
@@ -84,7 +84,7 @@ ENV HOSTNAME="0.0.0.0"
 COPY --from=builder --chown=node:node /app/apps/dashboard/public ./public
 
 # Set the correct permission for prerender cache
-RUN mkdir .next
+RUN mkdir .nextw
 RUN chown node:node .next
 
 # Automatically leverage output traces to reduce image size
