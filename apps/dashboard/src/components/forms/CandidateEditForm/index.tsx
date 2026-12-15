@@ -1,4 +1,4 @@
-import type { CandidateJSON } from "@board/shared/classes";
+import type { CandidateDTO } from "@board/shared/classes";
 import { Button, Divider, Stack, TextField, Typography } from "@mui/material";
 import { editCandidateAction, makeIneligible } from "./action";
 
@@ -8,7 +8,7 @@ export default function CandidateEditForm({
   isAdmin = false,
 }: {
   electionId: string;
-  candidate: CandidateJSON;
+  candidate: CandidateDTO;
   isAdmin?: boolean;
 }) {
   return (

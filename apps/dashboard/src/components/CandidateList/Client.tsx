@@ -1,7 +1,7 @@
 "use client";
 
 import type { Account, User } from "@board/prisma";
-import type { CandidateJSON, VoteDTO } from "@board/shared/classes";
+import type { CandidateDTO, VoteDTO } from "@board/shared/classes";
 import {
   Button,
   Card,
@@ -25,7 +25,7 @@ export default function Client({
   isWinner = false,
 }: {
   data: {
-    candidate: CandidateJSON & { voteCount: number };
+    candidate: CandidateDTO & { voteCount: number };
     user: User | undefined;
     account: Account | undefined;
     isRunoff?: boolean;
