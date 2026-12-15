@@ -13,7 +13,7 @@ import {
 } from "@mui/material";
 import { headers } from "next/headers";
 import { forbidden, notFound, unauthorized } from "next/navigation";
-import CandidateEditForm from "@/components/Forms/CandidateEditForm";
+import CandidateEditForm from "@/components/forms/CandidateEditForm";
 import { auth } from "@/libs/auth";
 import { formatToLocaleStringJST } from "@/libs/date";
 

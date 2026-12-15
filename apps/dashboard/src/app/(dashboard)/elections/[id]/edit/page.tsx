@@ -2,7 +2,7 @@ import { Election } from "@board/shared/classes";
 import { Stack, Typography } from "@mui/material";
 import { headers } from "next/headers";
 import { forbidden, notFound, unauthorized } from "next/navigation";
-import ElectionEditForm from "@/components/Forms/ElectionEditForm";
+import ElectionEditForm from "@/components/forms/ElectionEditForm";
 import { auth } from "@/libs/auth";
 
 export const dynamic = "force-dynamic";
