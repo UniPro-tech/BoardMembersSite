@@ -1,5 +1,5 @@
 {
-  "apps/dashboard": "1.7.5",
+  "apps/dashboard": "1.7.6",
   "apps/bot": "1.0.0",
   "packages/prisma": "1.0.2",
   "packages/growi": "1.0.2",
