@@ -84,7 +84,7 @@ ENV HOSTNAME="0.0.0.0"
 COPY --from=builder --chown=node:node /app/apps/dashboard/public ./public
 
 # Set the correct permission for prerender cache
-RUN mkdir .nextw
+RUN mkdir .next
 RUN chown node:node .next
 
 # Automatically leverage output traces to reduce image size
