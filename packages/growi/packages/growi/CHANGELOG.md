@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.1...growi-v1.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* format empty devDependencies as {} in package.json ([f9bdca7](https://github.com/UniPro-tech/BoardMembersSite/commit/f9bdca728f718119a3d61287270f36b4cbc0d662))
+
 ## [1.0.1](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.0...growi-v1.0.1) (2026-12-15)
 
 

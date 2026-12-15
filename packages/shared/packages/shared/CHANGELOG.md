@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.2...shared-v1.0.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* format empty devDependencies as {} in packages/shared/package.json ([ed8525b](https://github.com/UniPro-tech/BoardMembersSite/commit/ed8525b13a8817be2a37b361b15cc660754e719c))
+* resolve biome lint errors in existing code ([4a9fb82](https://github.com/UniPro-tech/BoardMembersSite/commit/4a9fb82e3917603dc03629ff56682712a25fc6ff))
+
 ## [1.0.2](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.1...shared-v1.0.2) (2026-12-15)
 
 
