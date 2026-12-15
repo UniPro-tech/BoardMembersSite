@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.14](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.13...dashboard-v1.7.14) (2026-12-15)
+
+
+### Bug Fixes
+
+* prismaのインストール時にesbuildを追加 ([d5b41ec](https://github.com/UniPro-tech/BoardMembersSite/commit/d5b41ec8f58ddf3dd16dfa91b01ce5c414e0ce22))
+
 ## [1.7.13](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.12...dashboard-v1.7.13) (2026-12-15)
 
 
