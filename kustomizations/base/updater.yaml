@@ -4,7 +4,6 @@ metadata:
   name: boardmembers-updater
   namespace: argocd
 spec:
-  namespace: argocd
   applicationRefs:
     - namePattern: "boardmembers-site"
       images:
