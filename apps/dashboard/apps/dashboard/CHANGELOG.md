@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.11](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.10...dashboard-v1.7.11) (2026-12-15)
+
+
+### Bug Fixes
+
+* Dockerfileにpnpm-workspace.yamlのコピーを追加 ([8490e11](https://github.com/UniPro-tech/BoardMembersSite/commit/8490e11316de0f271b0e56d621c5b84887563bbc))
+
 ## [1.7.10](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.9...dashboard-v1.7.10) (2026-12-15)
 
 
