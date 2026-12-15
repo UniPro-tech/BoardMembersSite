@@ -98,7 +98,7 @@ COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone ./
 # Copy the Prisma schema to migrate
 COPY --from=builder --chown=node:node /app/packages/prisma/prisma ./packages/prisma/prisma
 COPY --from=builder --chown=node:node /app/packages/prisma/prisma.config.ts ./packages/prisma/prisma.config.ts
-RUN pnpm --allow-build=prisma,esbuild add prisma@7
+RUN pnpm --allow-build="prisma,esbuild,@prisma/engines" add prisma@7
 RUN chmod -R 777 /app/node_modules
 
 # Switch to non-root user for security best practices
