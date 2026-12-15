@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.13](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.12...dashboard-v1.7.13) (2026-12-15)
+
+
+### Bug Fixes
+
+* prismaのインストール方法を修正し、workspace-rootオプションを削除 ([46ce240](https://github.com/UniPro-tech/BoardMembersSite/commit/46ce2403a29709695966fc36a05be9928dedb91f))
+
 ## [1.7.12](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.11...dashboard-v1.7.12) (2026-12-15)
 
 
