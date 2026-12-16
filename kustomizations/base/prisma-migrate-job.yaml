@@ -15,7 +15,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: prisma-migrate
-          image: registry.uniproject.jp/infra/board-prisma:1.1.0 # x-release-please-version
+          image: registry.uniproject.jp/infra/board-prisma:1.1.1 # x-release-please-version
           envFrom:
             - secretRef:
                 name: boardmembers-secret

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.0...prisma-v1.1.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* update base image to node:lts-alpine3.25 and correct package.json path in Dockerfile ([f8d682b](https://github.com/UniPro-tech/BoardMembersSite/commit/f8d682b948aeb5164fbbcd6cb3ce2847feeeefb4))
+
 ## [1.1.0](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.0.2...prisma-v1.1.0) (2026-12-16)
 
 
