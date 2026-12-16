@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.1...prisma-v1.1.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* enable corepack for pnpm in Dockerfile ([1ead695](https://github.com/UniPro-tech/BoardMembersSite/commit/1ead695a01eef3e3cf870a31ca2830be6b815297))
+
 ## [1.1.1](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.0...prisma-v1.1.1) (2026-12-16)
 
 
