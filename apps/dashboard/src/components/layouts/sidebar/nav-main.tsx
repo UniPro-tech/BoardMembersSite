@@ -57,11 +57,13 @@ export function NavMain({
 
   // パス変更時に現在のパスに対応するセクションを開く
   useEffect(() => {
-    const openTitles = new Set<string>();
-    items.forEach((item) => {
-      if (isSectionOpen(item)) openTitles.add(item.title);
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      items.forEach((item) => {
+        if (isSectionOpen(item)) next.add(item.title);
+      });
+      return next;
     });
-    setOpenSections(openTitles);
   }, [pathname, items]);
 
   const handleOpenChange = useCallback((title: string, open: boolean) => {
@@ -80,8 +82,10 @@ export function NavMain({
         {items.map((item) => (
           <Collapsible
             key={item.title}
-            open={openSections.has(item.title) || isSectionOpen(item)}
-            onOpenChange={(open: boolean) => handleOpenChange(item.title, open)}
+            open={openSections.has(item.title)}
+            onOpenChange={(open: boolean) =>
+              handleOpenChange(item.title, open)
+            }
             render={<SidebarMenuItem />}
           >
             <SidebarMenuButton
