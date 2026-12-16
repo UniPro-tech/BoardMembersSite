@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.10.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.9.1...dashboard-v1.10.0) (2026-12-16)
+
+
+### Features
+
+* add profile link and update logout functionality in NavUser component ([353c3b9](https://github.com/UniPro-tech/BoardMembersSite/commit/353c3b91de2d921dbea27346829703220baa06a4))
+* update sidebar title to Japanese and add enhancement request template ([635b2f9](https://github.com/UniPro-tech/BoardMembersSite/commit/635b2f9b729151f4de58033b8bb86d5951e1f175))
+
+
+### Bug Fixes
+
+* comment out unused Support menu item in sidebar ([bbc65f5](https://github.com/UniPro-tech/BoardMembersSite/commit/bbc65f5c0fc8dd7b8a8118a5d7a56000297b89d2))
+* update feedback URL to point to the enhancement request template ([bb6928b](https://github.com/UniPro-tech/BoardMembersSite/commit/bb6928bb78910e8c6b6740430723a0731602aee4))
+
 ## [1.9.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.9.0...dashboard-v1.9.1) (2026-12-16)
 
 
