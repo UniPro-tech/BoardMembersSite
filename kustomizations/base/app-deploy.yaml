@@ -15,9 +15,6 @@ spec:
       containers:
         - name: boardmembers
           image: registry.uniproject.jp/infra/board-dashboard:1.8.7 # x-release-please-version
-          command:
-            - node
-            - server.js
           ports:
             - containerPort: 3000
           envFrom:
