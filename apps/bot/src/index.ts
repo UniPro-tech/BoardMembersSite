@@ -46,6 +46,18 @@ const TAG_NON_PUBLIC = "非公開"; // レビュー待ち解除 + GROWI 非公�
 
 const SUMMARIZED_STATUSES = new Set(["review", "published", "unpublished"]);
 
+// スレッドタグの上限（Discord は 1 スレッドに最大 5 件まで適用可能）
+const MAX_APPLIED_TAGS = 5;
+
+// 状態タグ：同時に 1 件だけ有効にし、遷移時に置き換える
+const STATE_TAG_NAMES = [
+  TAG_PENDING,
+  TAG_GENERATING,
+  TAG_REVIEW,
+  TAG_PUBLIC,
+  TAG_NON_PUBLIC,
+] as const;
+
 // 同じスレッドの要約処理が並行実行されるのを防ぐプロセス内ロック
 const summarizingThreads = new Set<string>();
 
@@ -64,7 +76,7 @@ const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.GuildMessageContent,
+    GatewayIntentBits.MessageContent,
   ],
 });
 
@@ -87,12 +99,60 @@ const tagNameById = (thread: ThreadChannel): Map<string, string> => {
   return new Map(parent?.availableTags?.map((tag) => [tag.id, tag.name]) ?? []);
 };
 
+// 状態タグの ID 一覧を引く
+const stateTagIds = (thread: ThreadChannel): string[] =>
+  STATE_TAG_NAMES.map((name) => findTagId(thread, name)).filter(
+    (id): id is string => id !== undefined,
+  );
+
+/**
+ * スレッドの適用タグを再計算して Discord に反映する。
+ * 状態タグは排他的に適用し、Discord のタグ上限（5 件）以内に収める。
+ * 返り値は適用後のタグ ID 配列。
+ */
+const applyTagChanges = async (
+  thread: ThreadChannel,
+  changes: { add?: string[]; remove?: string[] },
+): Promise<string[]> => {
+  const { add = [], remove = [] } = changes;
+  const appliedStateIds = new Set(stateTagIds(thread));
+  const addSet = new Set(add);
+
+  let next = thread.appliedTags.filter((id) => !remove.includes(id));
+  for (const id of addSet) {
+    if (!next.includes(id)) next.push(id);
+  }
+
+  // 追加された状態タグがあれば、他の状態タグを外す（状態の排他）
+  const addedState = [...addSet].find((id) => appliedStateIds.has(id));
+  if (addedState !== undefined) {
+    appliedStateIds.delete(addedState);
+    next = next.filter((id) => !appliedStateIds.has(id));
+  }
+
+  // タグ上限を超える場合は、状態タグおよび今回追加したタグから優先的に外す
+  while (next.length > MAX_APPLIED_TAGS) {
+    const stateIds = new Set(stateTagIds(thread));
+    const id = next.find((nid) => stateIds.has(nid) || addSet.has(nid));
+    if (id === undefined) break;
+    next = next.filter((nid) => nid !== id);
+  }
+
+  const unchanged =
+    next.length === thread.appliedTags.length &&
+    next.every((id, index) => id === thread.appliedTags[index]);
+  if (unchanged) return thread.appliedTags;
+
+  await thread.setAppliedTags(next);
+  return next;
+};
+
 // GROWI のページパスに使えるよう、スレッド名から禁止文字を置換する
 const sanitizePageName = (name: string): string =>
   name.replace(/[/\\#?%*:|"<>]/g, "-").trim();
 
 // GROWI ページの URL（/{pageId} 形式）を生成する
-const growiPageUrl = (pageId: string) => `${GROWI_BASE_URL}/page/${pageId}`;
+const growiPageUrl = (pageId: string) => `${GROWI_BASE_URL}/${pageId}`;
 
 /**
  * スレッドの会話ログを、要約用テキストとして取得する（スターターメッセージ含む）
@@ -107,9 +167,25 @@ const fetchThreadTranscript = async (
       limit: 100,
       signal: controller.signal,
     });
-    const sorted = messages.sort(
+    const sorted = [...messages.values()].sort(
       (a, b) => a.createdTimestamp - b.createdTimestamp,
     );
+
+    // 100 件を超えるスレッドではスターターメッセージを別途取得して先頭に含める
+    if (thread.messageCount != null && thread.messageCount > 100) {
+      try {
+        const starter = await thread.fetchStarterMessage();
+        if (starter && !sorted.some((message) => message.id === starter.id)) {
+          sorted.unshift(starter);
+        }
+      } catch (error) {
+        console.error(
+          `[${thread.id}] スターターメッセージの取得に失敗しました:`,
+          error,
+        );
+      }
+    }
+
     return sorted
       .map((message) => {
         const author = message.author ?? message.member?.user;
@@ -180,22 +256,22 @@ ${threadName}
 };
 
 /**
- * 議事録生成中タグを外す（失敗経路で呼び出す）
+ * イベント取得時のスレッドオブジェクトを、可能なら最新の状態に取り直す。
+ * タグ変更の直前に呼び出すことで、利用者の操作を上書きしないようにする。
  */
-const removeGeneratingTag = async (
+const fetchFreshThread = async (
+  discordClient: Client,
   thread: ThreadChannel,
-  generatingTagId: string | undefined,
-): Promise<void> => {
-  if (!generatingTagId) return;
-  const nextIds = thread.appliedTags.filter((id) => id !== generatingTagId);
+): Promise<ThreadChannel> => {
   try {
-    await thread.setAppliedTags(nextIds);
-  } catch (error) {
-    console.error(
-      `[${thread.id}] 議事録生成中タグの解除に失敗しました:`,
-      error,
-    );
+    const fetched = await discordClient.channels.fetch(thread.id);
+    if (fetched != null && "appliedTags" in fetched) {
+      return fetched as ThreadChannel;
+    }
+  } catch {
+    // 取得に失敗した場合はイベント時点でのオブジェクトをそのまま使う
   }
+  return thread;
 };
 
 /**
@@ -209,17 +285,34 @@ const handleSummarize = async (thread: ThreadChannel) => {
   }
   summarizingThreads.add(thread.id);
   try {
+    const generatingTagId = findTagId(thread, TAG_GENERATING);
+    const pendingTagId = findTagId(thread, TAG_PENDING);
+    const reviewTagId = findTagId(thread, TAG_REVIEW);
+
     const existing = await prisma.minute.findUnique({
       where: { discordThreadId: thread.id },
     });
-    if (existing && SUMMARIZED_STATUSES.has(existing.status)) {
-      return; // すでに要約済み
+    const alreadySummarized = Boolean(
+      existing && SUMMARIZED_STATUSES.has(existing.status),
+    );
+
+    // すでに要約済みの行がある場合は再生成せず、タグの整合性だけ整える
+    if (alreadySummarized) {
+      const changes: { add?: string[]; remove?: string[] } = {
+        remove: [generatingTagId, pendingTagId].filter(
+          (id): id is string => id !== undefined,
+        ),
+      };
+      if (existing.status === "review" && reviewTagId) {
+        changes.add = [reviewTagId];
+      }
+      await applyTagChanges(thread, changes);
+      return;
     }
 
-    // 議事録生成中タグを付与
-    const generatingTagId = findTagId(thread, TAG_GENERATING);
+    // 議事録生成中タグを付与（付いていればそのまま）
     if (generatingTagId && !thread.appliedTags.includes(generatingTagId)) {
-      await thread.setAppliedTags([...thread.appliedTags, generatingTagId]);
+      await applyTagChanges(thread, { add: [generatingTagId] });
     }
 
     let summary: string;
@@ -228,59 +321,62 @@ const handleSummarize = async (thread: ThreadChannel) => {
       summary = await summarizeMinutes(thread.name, transcript);
     } catch (error) {
       console.error(`[${thread.id}] 要約に失敗しました:`, error);
-      await removeGeneratingTag(thread, generatingTagId);
+      if (generatingTagId) {
+        await applyTagChanges(thread, { remove: [generatingTagId] });
+      }
       return;
     }
 
-    // GROWI ページパス（同名重複回避）
+    // GROWI ページパス（既存ページを再利用し、同名の新規作成を避ける）
     let pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}`;
+    let pageId: string | null = null;
+    let isNewPage = false;
+
     try {
-      await getPageByPath(pagePath);
-      pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
-      // サフィックス付きパスも既存ならエラーとして扱う（重複回避）
-      try {
-        await getPageByPath(pagePath);
-        throw new Error(`GROWI ページパスが既に存在します: ${pagePath}`);
-      } catch (err: unknown) {
-        const e = err as { status?: number; response?: { status?: number } };
-        if (e?.status !== 404 && e?.response?.status !== 404) {
-          throw err;
-        }
-      }
+      const existingPage = await getPageByPath(pagePath);
+      pageId = existingPage.id;
     } catch (error: unknown) {
       const err = error as { status?: number; response?: { status?: number } };
       if (err?.status !== 404 && err?.response?.status !== 404) {
         console.error(`[${thread.id}] GROWI ページ確認に失敗しました:`, error);
-        await removeGeneratingTag(thread, generatingTagId);
+        if (generatingTagId) {
+          await applyTagChanges(thread, { remove: [generatingTagId] });
+        }
         return;
+      }
+      pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
+      try {
+        await getPageByPath(pagePath);
+        throw new Error(`GROWI ページパスが既に存在します: ${pagePath}`);
+      } catch (err2: unknown) {
+        const e = err2 as { status?: number; response?: { status?: number } };
+        if (e?.status !== 404 && e?.response?.status !== 404) {
+          throw e;
+        }
       }
     }
 
-    let pageId: string;
-    try {
-      const result = await createMinutePage({
-        path: pagePath,
-        body: `# ${thread.name}\n\n出典: ${thread.url}\n\n${summary}`,
-        grantUserGroupIds,
-      });
+    if (pageId === null) {
+      let result: { id: string; path: string };
+      try {
+        result = await createMinutePage({
+          path: pagePath,
+          body: `# ${thread.name}\n\n出典: ${thread.url}\n\n${summary}`,
+          grantUserGroupIds,
+        });
+        isNewPage = true;
+      } catch (error) {
+        console.error(`[${thread.id}] GROWI への保存に失敗しました:`, error);
+        if (generatingTagId) {
+          await applyTagChanges(thread, { remove: [generatingTagId] });
+        }
+        return;
+      }
       pageId = result.id;
-    } catch (error) {
-      console.error(`[${thread.id}] GROWI への保存に失敗しました:`, error);
-      await removeGeneratingTag(thread, generatingTagId);
-      return;
     }
 
-    // GROWI ページ作成直後に DB 保存（Discord タグ更新より先）
-    const reviewTagId = findTagId(thread, TAG_REVIEW);
-    const nextIds = thread.appliedTags.filter((id) => id !== generatingTagId);
-    const names = tagNameById(thread);
-    if (reviewTagId && !nextIds.includes(reviewTagId))
-      nextIds.push(reviewTagId);
-    const nextNames = nextIds
-      .map((id) => names.get(id))
-      .filter((name): name is string => name !== undefined);
-
-    await prisma.minute.upsert({
+    // GROWI ページ取得/作成直後に DB 保存（Discord タグ更新より先）
+    const minute = await prisma.minute.upsert({
       where: { discordThreadId: thread.id },
       update: {
         title: thread.name,
@@ -288,7 +384,6 @@ const handleSummarize = async (thread: ThreadChannel) => {
         growiPageId: pageId,
         growiPageUrl: growiPageUrl(pageId),
         status: "review",
-        tags: nextNames,
       },
       create: {
         title: thread.name,
@@ -298,18 +393,30 @@ const handleSummarize = async (thread: ThreadChannel) => {
         growiPageId: pageId,
         growiPageUrl: growiPageUrl(pageId),
         status: "review",
-        tags: nextNames,
       },
     });
 
-    // Discord タグ更新は DB 保存後に実行（失敗しても DB 記録は残る）
-    try {
-      await thread.setAppliedTags(nextIds);
-    } catch (error) {
-      console.error(`[${thread.id}] Discord タグ更新に失敗しました:`, error);
-    }
+    // Discord タグ更新：直前のタグ状態を再取得してから差分を計算し、利用者の変更を上書きしない
+    const tagThread = await fetchFreshThread(client, thread);
+    const nextIds = await applyTagChanges(tagThread, {
+      add: reviewTagId ? [reviewTagId] : [],
+      remove: [generatingTagId, pendingTagId].filter(
+        (id): id is string => id !== undefined,
+      ),
+    });
+    const names = tagNameById(tagThread);
+    const nextNames = nextIds
+      .map((id) => names.get(id))
+      .filter((name): name is string => name !== undefined);
 
-    console.log(`[${thread.id}] 議事録を作成しました: ${pagePath}`);
+    await prisma.minute.update({
+      where: { id: minute.id },
+      data: { status: "review", tags: nextNames },
+    });
+
+    console.log(
+      `[${thread.id}] 議事録を${isNewPage ? "作成" : "既存ページに紐付け"}しました: ${pagePath}`,
+    );
   } finally {
     summarizingThreads.delete(thread.id);
   }
@@ -327,6 +434,7 @@ const handlePublishChange = async (thread: ThreadChannel) => {
 
   const publicTagId = findTagId(thread, TAG_PUBLIC);
   const nonPublicTagId = findTagId(thread, TAG_NON_PUBLIC);
+  const reviewTagId = findTagId(thread, TAG_REVIEW);
   const isPublic =
     publicTagId !== undefined && thread.appliedTags.includes(publicTagId);
   const isNonPublic =
@@ -336,23 +444,41 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   try {
     if (isPublic) {
       await publishPage(minute.growiPageId);
-      await prisma.minute.update({
-        where: { id: minute.id },
-        data: { status: "published" },
-      });
     } else {
       await unpublishPage(minute.growiPageId);
-      await prisma.minute.update({
-        where: { id: minute.id },
-        data: { status: "unpublished" },
-      });
     }
-    console.log(
-      `[${thread.id}] GROWI ページを ${isPublic ? "公開" : "非公開"} にしました`,
-    );
   } catch (error) {
     console.error(`[${thread.id}] GROWI 公開/非公開に失敗しました:`, error);
+    // 失敗時はレビュー状態に戻し、タグの切り替えやり直しで再試行できるようにする
+    const changes: { add?: string[]; remove?: string[] } = {
+      add: reviewTagId ? [reviewTagId] : [],
+    };
+    if (isPublic && publicTagId !== undefined) changes.remove = [publicTagId];
+    if (isNonPublic && nonPublicTagId !== undefined)
+      changes.remove = [nonPublicTagId];
+    await applyTagChanges(thread, changes);
+    return;
   }
+
+  await prisma.minute.update({
+    where: { id: minute.id },
+    data: { status: isPublic ? "published" : "unpublished" },
+  });
+
+  const tagThread = await fetchFreshThread(client, thread);
+  await applyTagChanges(tagThread, {
+    add: isPublic
+      ? publicTagId
+        ? [publicTagId]
+        : []
+      : nonPublicTagId
+        ? [nonPublicTagId]
+        : [],
+    remove: reviewTagId ? [reviewTagId] : [],
+  });
+  console.log(
+    `[${thread.id}] GROWI ページを ${isPublic ? "公開" : "非公開"} にしました`,
+  );
 };
 
 client.on(Events.ThreadCreate, async (thread) => {
@@ -362,7 +488,7 @@ client.on(Events.ThreadCreate, async (thread) => {
 
     const tagId = findTagId(thread, TAG_PENDING);
     if (tagId && !thread.appliedTags.includes(tagId)) {
-      await thread.setAppliedTags([...thread.appliedTags, tagId]);
+      await applyTagChanges(thread, { add: [tagId] });
       console.log(`[${thread.id}] 新規スレッド: ${TAG_PENDING} を付与`);
     }
   } catch (error) {

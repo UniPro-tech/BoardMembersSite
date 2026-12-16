@@ -1,4 +1,5 @@
-import { axiosInstanceManager, getGrowirestapiv3 } from "@growi/sdk-typescript";
+import { axiosInstanceManager } from "@growi/sdk-typescript";
+import growiRest from "@growi/sdk-typescript/v3";
 
 export const InitializeGrowiApiClient = (authData: {
   appName: string;
@@ -10,8 +11,6 @@ export const InitializeGrowiApiClient = (authData: {
 };
 
 const GROWI_APP_NAME = "boardmembers";
-
-const growiRest = getGrowirestapiv3();
 
 const growiRequestOptions = { appName: GROWI_APP_NAME };
 
@@ -65,13 +64,13 @@ export const createMinutePage = async (
  * GROWI ページを公開する（ダッシュボード上での公開操作。権限・グループ設定は変更しない）。
  */
 export const publishPage = (pageId: string) =>
-  growiRest.putPublishByPageIdForPage({ pageId }, growiRequestOptions);
+  growiRest.putPublishByPageIdForPage(pageId, growiRequestOptions);
 
 /**
  * GROWI ページを非公開にする（ダッシュボード上での非公開操作。権限・グループ設定は変更しない）。
  */
 export const unpublishPage = (pageId: string) =>
-  growiRest.putUnpublishByPageIdForPage({ pageId }, growiRequestOptions);
+  growiRest.putUnpublishByPageIdForPage(pageId, growiRequestOptions);
 
 /**
  * パス指定で GROWI ページを取得する。

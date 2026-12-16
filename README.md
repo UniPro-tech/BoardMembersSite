@@ -84,12 +84,15 @@ pnpm --filter @board/bot dev
 
 Kubernetes へのデプロイ：
 
-`kustomizations/base/bot-deploy.yaml` が `boardmembers-bot-secret` を参照するため、SealedSecret を作成してください。
+`kustomizations/base/bot-deploy.yaml` が `boardmembers-bot-secret` を参照するため、SealedSecret を作成し `kustomizations/base/secret.yaml` にある既存の `boardmembers-bot-secret` リソースを更新してください。（別の Secret リソースを追加し、`kustomization.yaml` の `resources` を書き換える必要はありません。）
 
 ```bash
+# リポジトリルートで実行。実値はリポジトリルートの .env から読み込みます（.env はコミットされません）。
+kubectl create secret generic boardmembers-bot-secret -n boardmembers \
+  --from-env-file=.env \
+  --dry-run=client -o yaml | \
 kubeseal --controller-namespace sealed-secrets --controller-name sealed-secrets-controller \
-  --from-file=<(echo -e "DISCORD_BOT_TOKEN=...\nDISCORD_FORUM_CHANNEL_ID=...\nOPENROUTER_API_KEY=...\nGROWI_BASE_URL=...\nGROWI_API_TOKEN=...\nGROWI_MINUTE_GRANT_GROUP_ID=...\nDATABASE_URL=...") \
-  --format yaml > kustomizations/base/secret-bot.yaml
+  --format yaml > kustomizations/base/secret.yaml
 ```
 
-生成した `secret-bot.yaml` を `kustomizations/base/kustomization.yaml` の `resources` に追加し、`kubectl apply -k kustomizations/base` で適用してください。
+生成した `kustomizations/base/secret.yaml` を `kubectl apply -k kustomizations/base` で適用してください。
