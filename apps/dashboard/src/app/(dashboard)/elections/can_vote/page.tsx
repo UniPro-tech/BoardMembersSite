@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CanVotePage() {
   const elections = (await Election.findAll()).filter(
-    (election) => election.isActive,
+    (election) => election.isActive && !election.canStand,
   );
   return (
     <main className="flex flex-col items-left justify-center p-6">

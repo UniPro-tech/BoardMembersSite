@@ -34,18 +34,22 @@ export function ElectionList({
   const [elections, setElections] = useState<ElectionDTO[]>(defaultElections);
 
   useEffect(() => {
+    let active = true;
     const fetchData = async () => {
       // 検索条件が未指定のときは、ページコンポーネントから渡された
       // defaultElections（すでに立候補・投票状態で絞り込まれているなど）を
       // そのまま表示する。検索時だけサーバーから取得し直す。
       if (andSearchQuery.length === 0 && orSearchQuery.length === 0) {
-        setElections(defaultElections);
+        if (active) setElections(defaultElections);
         return;
       }
       const res = await searchElection(andSearchQuery, orSearchQuery);
-      setElections(res);
+      if (active) setElections(res);
     };
     fetchData();
+    return () => {
+      active = false;
+    };
   }, [andSearchQuery, orSearchQuery, defaultElections]);
 
   const { data: session } = useSession();

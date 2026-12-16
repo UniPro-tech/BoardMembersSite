@@ -41,7 +41,9 @@ export default async function Home() {
   const elections = await Election.findAll();
   const now = new Date();
 
-  const voteable = elections.filter((election) => election.isActive);
+  const voteable = elections.filter(
+    (election) => election.isActive && !election.canStand,
+  );
   const standable = elections.filter((election) => election.canStand);
   const scheduled = elections.filter((election) => election.startAt > now);
 

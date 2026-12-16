@@ -2,6 +2,7 @@
 
 import { ChevronRightIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -46,6 +47,35 @@ export function NavMain({
         pathname === subItem.url || pathname.startsWith(`${subItem.url}/`),
     );
 
+  const [openSections, setOpenSections] = useState<Set<string>>(() => {
+    const initial = new Set<string>();
+    items.forEach((item) => {
+      if (isSectionOpen(item)) initial.add(item.title);
+    });
+    return initial;
+  });
+
+  // パス変更時に現在のパスに対応するセクションを開く
+  useEffect(() => {
+    const openTitles = new Set<string>();
+    items.forEach((item) => {
+      if (isSectionOpen(item)) openTitles.add(item.title);
+    });
+    setOpenSections(openTitles);
+  }, [pathname, items]);
+
+  const handleOpenChange = useCallback(
+    (title: string, open: boolean) => {
+      setOpenSections((prev) => {
+        const next = new Set(prev);
+        if (open) next.add(title);
+        else next.delete(title);
+        return next;
+      });
+    },
+    [],
+  );
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>メンバー向けメニュー</SidebarGroupLabel>
@@ -53,7 +83,10 @@ export function NavMain({
         {items.map((item) => (
           <Collapsible
             key={item.title}
-            open={isSectionOpen(item)}
+            open={openSections.has(item.title) || isSectionOpen(item)}
+            onOpenChange={(open: boolean) =>
+              handleOpenChange(item.title, open)
+            }
             render={<SidebarMenuItem />}
           >
             <SidebarMenuButton
