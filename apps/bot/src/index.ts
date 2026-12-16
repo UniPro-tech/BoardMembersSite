@@ -519,7 +519,7 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   if (minute.status === "unpublished" && isNonPublic) return;
 
   // 最新のタグ状態を取得（処理中の利用者操作を反映）
-  const { thread: tagThread, fresh } = await fetchFreshThread(client, thread);
+  const { thread: tagThread } = await fetchFreshThread(client, thread);
   const currentIsPublic =
     publicTagId !== undefined && tagThread.appliedTags.includes(publicTagId);
   const currentIsNonPublic =
@@ -631,25 +631,59 @@ const handlePublishChange = async (thread: ThreadChannel) => {
     return;
   }
 
-  if (!fresh) {
+  // 処理中に利用者がタグを変更していないか最終確認し、最新状態と整合させる
+  const { thread: finalThread, fresh: finalFresh } = await fetchFreshThread(
+    client,
+    thread,
+  );
+  if (!finalFresh) {
     console.log(
       `[${thread.id}] スレッドの最新状態を取得できなかったため、タグ更新をスキップします`,
     );
     return;
   }
 
-  await applyTagChanges(tagThread, {
-    add: isPublic
+  const finalIsPublic =
+    publicTagId !== undefined && finalThread.appliedTags.includes(publicTagId);
+  const finalIsNonPublic =
+    nonPublicTagId !== undefined &&
+    finalThread.appliedTags.includes(nonPublicTagId);
+  const wrotePublished = isPublic;
+
+  // 利用者が GROWI/DB 更新中に公開/非公開を切り替えていた場合は、
+  // 最新の Discord タグ状態に合わせて GROWI と DB を再同期する
+  if (finalIsPublic !== wrotePublished) {
+    try {
+      if (finalIsPublic) {
+        await publishPage(minute.growiPageId);
+        await prisma.minute.update({
+          where: { id: minute.id },
+          data: { status: "published" },
+        });
+      } else {
+        await unpublishPage(minute.growiPageId);
+        await prisma.minute.update({
+          where: { id: minute.id },
+          data: { status: "unpublished" },
+        });
+      }
+    } catch (error) {
+      console.error(`[${thread.id}] 最終同期に失敗しました:`, error);
+    }
+  }
+
+  await applyTagChanges(finalThread, {
+    add: finalIsPublic
       ? publicTagId
         ? [publicTagId]
         : []
-      : nonPublicTagId
+      : finalIsNonPublic
         ? [nonPublicTagId]
         : [],
     remove: reviewTagId ? [reviewTagId] : [],
   });
   console.log(
-    `[${thread.id}] GROWI ページを ${isPublic ? "公開" : "非公開"} にしました`,
+    `[${thread.id}] GROWI ページを ${finalIsPublic ? "公開" : "非公開"} にしました`,
   );
 };
 
