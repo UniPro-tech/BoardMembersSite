@@ -62,4 +62,9 @@ export const auth = betterAuth({
     }),
     admin(),
   ],
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ["cf-connecting-ip"],
+    },
+  },
 });
