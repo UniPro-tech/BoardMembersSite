@@ -26,7 +26,16 @@ export function NavSecondary({
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton size="sm" render={<a href={item.url} />}>
+              <SidebarMenuButton
+                size="sm"
+                render={
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              >
                 {item.icon}
                 <span className="h-full flex justify-center items-center">
                   {item.title}

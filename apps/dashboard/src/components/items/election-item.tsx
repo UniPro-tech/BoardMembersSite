@@ -18,7 +18,7 @@ export function ElectionItem({ election }: { election: ElectionDTO }) {
           <VoteIcon size={8} className="size-8" />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle className="flex flex-row w-full">
+          <ItemTitle className="flex flex-row w-full text-base font-semibold">
             <div className="grow">{election.title}</div>
             <ElectionStatusTip election={election} />
           </ItemTitle>

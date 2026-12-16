@@ -4,7 +4,18 @@
     {
       "name": "dashboard-dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@board/dashboard", "run", "dev"],
+      "runtimeArgs": [
+        "exec",
+        "dotenv",
+        "-e",
+        ".env",
+        "--",
+        "pnpm",
+        "--filter",
+        "@board/dashboard",
+        "run",
+        "dev"
+      ],
       "port": 3000
     }
   ]

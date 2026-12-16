@@ -105,7 +105,10 @@ export function NavUser({
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   onClick={() =>
-                    (window.location.href = `https://unique.uniproject.jp/dashboard/profile`)
+                    window.open(
+                      `https://unique.uniproject.jp/dashboard/profile`,
+                      "_blank",
+                    )
                   }
                 >
                   <UserIcon />

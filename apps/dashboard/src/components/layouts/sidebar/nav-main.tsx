@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronRightIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -25,13 +27,57 @@ export function NavMain({
     title: string;
     url: string;
     icon: React.ReactNode;
-    isActive?: boolean;
     items?: {
       title: string;
       url: string;
     }[];
   }[];
 }) {
+  const pathname = usePathname();
+
+  const isSectionOpen = useCallback(
+    (item: {
+      title: string;
+      url: string;
+      items?: { title: string; url: string }[];
+    }) =>
+      pathname === item.url ||
+      pathname.startsWith(`${item.url}/`) ||
+      item.items?.some(
+        (subItem) =>
+          pathname === subItem.url || pathname.startsWith(`${subItem.url}/`),
+      ),
+    [pathname],
+  );
+
+  const [openSections, setOpenSections] = useState<Set<string>>(() => {
+    const initial = new Set<string>();
+    items.forEach((item) => {
+      if (isSectionOpen(item)) initial.add(item.title);
+    });
+    return initial;
+  });
+
+  // パス変更時に現在のパスに対応するセクションを開く
+  useEffect(() => {
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      items.forEach((item) => {
+        if (isSectionOpen(item)) next.add(item.title);
+      });
+      return next;
+    });
+  }, [items, isSectionOpen]);
+
+  const handleOpenChange = useCallback((title: string, open: boolean) => {
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (open) next.add(title);
+      else next.delete(title);
+      return next;
+    });
+  }, []);
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>メンバー向けメニュー</SidebarGroupLabel>
@@ -39,7 +85,8 @@ export function NavMain({
         {items.map((item) => (
           <Collapsible
             key={item.title}
-            defaultOpen={item.isActive}
+            open={openSections.has(item.title)}
+            onOpenChange={(open: boolean) => handleOpenChange(item.title, open)}
             render={<SidebarMenuItem />}
           >
             <SidebarMenuButton

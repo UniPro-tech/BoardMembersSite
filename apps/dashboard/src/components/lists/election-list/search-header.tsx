@@ -26,13 +26,18 @@ export default function SearchHeader({
           <InputGroupInput
             placeholder="検索"
             onChange={(e) => {
+              const value = e.target.value;
+              if (value === "") {
+                setOrSearchQuery([]);
+                return;
+              }
               setOrSearchQuery([
                 {
                   name: {
-                    contains: e.target.value,
+                    contains: value,
                   },
                   description: {
-                    contains: e.target.value,
+                    contains: value,
                   },
                 },
               ]);
