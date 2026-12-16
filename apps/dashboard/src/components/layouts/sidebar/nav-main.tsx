@@ -64,7 +64,7 @@ export function NavMain({
       });
       return next;
     });
-  }, [pathname, items]);
+  }, [items, isSectionOpen]);
 
   const handleOpenChange = useCallback((title: string, open: boolean) => {
     setOpenSections((prev) => {
