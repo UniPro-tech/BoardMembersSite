@@ -35,17 +35,20 @@ export function NavMain({
 }) {
   const pathname = usePathname();
 
-  const isSectionOpen = (item: {
-    title: string;
-    url: string;
-    items?: { title: string; url: string }[];
-  }) =>
-    pathname === item.url ||
-    pathname.startsWith(`${item.url}/`) ||
-    item.items?.some(
-      (subItem) =>
-        pathname === subItem.url || pathname.startsWith(`${subItem.url}/`),
-    );
+  const isSectionOpen = useCallback(
+    (item: {
+      title: string;
+      url: string;
+      items?: { title: string; url: string }[];
+    }) =>
+      pathname === item.url ||
+      pathname.startsWith(`${item.url}/`) ||
+      item.items?.some(
+        (subItem) =>
+          pathname === subItem.url || pathname.startsWith(`${subItem.url}/`),
+      ),
+    [pathname],
+  );
 
   const [openSections, setOpenSections] = useState<Set<string>>(() => {
     const initial = new Set<string>();
