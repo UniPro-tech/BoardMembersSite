@@ -27,7 +27,7 @@ RUN pnpm install --no-frozen-lockfile
 # Stage 2: Build Next.js application in standalone mode
 # ============================================
 
-FROM node:20-slim AS builder
+FROM node:24-slim AS builder
 
 # Enable corepack for pnpm
 RUN corepack enable
@@ -89,7 +89,7 @@ RUN chown node:node .next
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
-COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone ./
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone/apps/dashboard ./
 COPY --from=builder --chown=node:node /app/apps/dashboard/.next/static ./.next/static
 
 # If you want to persist the fetch cache generated during the build so that
@@ -105,4 +105,4 @@ USER node
 EXPOSE 3000
 
 # Start Next.js standalone server with pnpm
-CMD ["node", "./apps/dashboard/server.js"]
+CMD ["node", "./server.js"]
