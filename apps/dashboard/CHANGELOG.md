@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.7](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.6...dashboard-v1.8.7) (2026-12-16)
+
+
+### Bug Fixes
+
+* update server.js path in Dockerfile for Next.js application ([4678fa0](https://github.com/UniPro-tech/BoardMembersSite/commit/4678fa0b26cd8872321fdd5f86b7e406eacc66e0))
+
 ## [1.8.6](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.5...dashboard-v1.8.6) (2026-12-16)
 
 
