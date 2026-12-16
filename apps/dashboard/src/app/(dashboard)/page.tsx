@@ -17,7 +17,7 @@ function ElectionSection({
   return (
     <Card className="mt-6 max-w-6xl w-full">
       <CardHeader>
-        <CardTitle className="text-lg font-bold">{title}</CardTitle>
+        <CardTitle className="text-h4 font-bold">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">{description}</p>
       </CardHeader>
       <CardContent>
@@ -50,7 +50,7 @@ export default async function Home() {
   return (
     <main className="flex flex-col gap-4 p-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-lg font-bold">ダッシュボード</h1>
+        <h1 className="text-h3 font-bold">ダッシュボード</h1>
         <p className="text-muted-foreground">
           ようこそ、選挙管理システムへ！サイドバーから操作を選択してください。
         </p>
