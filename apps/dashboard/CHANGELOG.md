@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.3](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.2...dashboard-v1.11.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* 折りたたみ表示対応と選挙詳細ページのレイアウト変更 ([#75](https://github.com/UniPro-tech/BoardMembersSite/issues/75)) ([5d1d94e](https://github.com/UniPro-tech/BoardMembersSite/commit/5d1d94ebbe35bc10f1618f80270214f921214976))
+
 ## [1.11.2](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.1...dashboard-v1.11.2) (2026-12-16)
 
 
