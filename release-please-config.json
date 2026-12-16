@@ -3,33 +3,33 @@
     "apps/dashboard": {
       "release-type": "node",
       "package-name": "dashboard",
-      "changelog-path": "apps/dashboard/CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md"
     },
     "apps/bot": {
       "release-type": "node",
       "package-name": "bot",
-      "changelog-path": "apps/bot/CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md"
     },
     "packages/prisma": {
       "release-type": "node",
       "package-name": "@board/prisma",
-      "changelog-path": "packages/prisma/CHANGELOG.md",
+      "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
           "type": "generic",
-          "path": "kustomizations/base/prisma-migrate-job.yaml"
+          "path": "../../kustomizations/base/prisma-migrate-job.yaml"
         }
       ]
     },
     "packages/growi": {
       "release-type": "node",
       "package-name": "@board/growi",
-      "changelog-path": "packages/growi/CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md"
     },
     "packages/shared": {
       "release-type": "node",
       "package-name": "@board/shared",
-      "changelog-path": "packages/shared/CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md"
     }
   }
 }
