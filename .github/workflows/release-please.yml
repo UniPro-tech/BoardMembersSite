@@ -56,12 +56,3 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
-
-  docker-build:
-    name: Trigger Docker Build
-    needs: release-please
-    if: needs.release-please.outputs.releases_created == 'true'
-    uses: ./.github/workflows/docker-build.yml
-    with:
-      paths_released: ${{ needs.release-please.outputs.paths_released }}
-    secrets: inherit
