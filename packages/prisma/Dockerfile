@@ -2,7 +2,7 @@
 # Stage 1: Dependencies Installation Stage
 # ============================================
 
-FROM node:lts-alpine3.17 AS runner
+FROM node:lts-alpine3.25 AS runner
 
 # Set working directory
 WORKDIR /usr/src/app
@@ -14,7 +14,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
 
 # Copy dashboard package.json
-COPY apps/dashboard/package.json ./apps/dashboard/package.json
+COPY packages/prisma/package.json ./packages/prisma/package.json
 
 # Copy workspace packages needed by dashboard
 COPY packages/prisma ./packages/prisma
