@@ -32,5 +32,10 @@
       "package-name": "@board/shared",
       "changelog-path": "CHANGELOG.md"
     }
-  }
+  },
+  "plugins": [
+    {
+      "type": "node-workspace"
+    }
+  ]
 }
