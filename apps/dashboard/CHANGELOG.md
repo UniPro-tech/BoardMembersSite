@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.9](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.8...dashboard-v1.8.9) (2026-12-16)
+
+
+### Bug Fixes
+
+* copy node_modules from standalone build to reduce image size ([47e5264](https://github.com/UniPro-tech/BoardMembersSite/commit/47e52643d16b032c7b45d44cdef72958ac615a6b))
+
 ## [1.8.8](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.7...dashboard-v1.8.8) (2026-12-16)
 
 
