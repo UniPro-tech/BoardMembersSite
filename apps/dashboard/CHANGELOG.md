@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.0...dashboard-v1.8.1) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @board/shared bumped to 1.0.4
+
 ## [1.8.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.16...dashboard-v1.8.0) (2026-12-16)
 
 
