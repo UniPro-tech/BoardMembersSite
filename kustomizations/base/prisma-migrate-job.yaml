@@ -17,14 +17,6 @@ spec:
       containers:
         - name: prisma-migrate
           image: registry.uniproject.jp/infra/board-prisma:1.0.0
-          command:
-            - pnpm
-            - dlx
-            - prisma@7
-            - migrate
-            - deploy
-            - --schema
-            - packages/prisma/prisma/schema.prisma
           envFrom:
             - secretRef:
                 name: boardmembers-secret
