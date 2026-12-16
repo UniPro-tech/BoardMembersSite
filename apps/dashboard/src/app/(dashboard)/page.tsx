@@ -1,5 +1,4 @@
 import { Election } from "@board/shared/classes";
-import Link from "next/link";
 import { ElectionItem } from "@/components/items/election-item";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
@@ -69,14 +68,6 @@ export default async function Home() {
         description="まだ開始していない選挙です。"
         elections={scheduled}
       />
-      <div className="mt-6">
-        <Link
-          href="/elections/list"
-          className="text-xs text-muted-foreground underline-offset-4 hover:text-primary"
-        >
-          選挙一覧を見る
-        </Link>
-      </div>
     </main>
   );
 }
