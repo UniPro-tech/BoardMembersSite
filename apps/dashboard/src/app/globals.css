@@ -66,6 +66,8 @@
   --text-xl--line-height: 1;
   --text-2xl: 2.4rem;
   --text-2xl--line-height: 1;
+  --text-4xl: 2.8rem;
+  --text-4xl--line-height: 1;
 }
 
 :root {
