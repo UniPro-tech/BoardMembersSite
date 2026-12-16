@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.8](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.7...dashboard-v1.8.8) (2026-12-16)
+
+
+### Bug Fixes
+
+* update Node.js version and correct path for Next.js standalone server in Dockerfile ([8660dba](https://github.com/UniPro-tech/BoardMembersSite/commit/8660dba04505bad0b98b0ad9460d7c3a24dc00c5))
+
 ## [1.8.7](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.6...dashboard-v1.8.7) (2026-12-16)
 
 
