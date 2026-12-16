@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.2...growi-v1.0.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **tsconfig:** remove unnecessary 'types' entry from tsconfig.json ([c802664](https://github.com/UniPro-tech/BoardMembersSite/commit/c802664f7d71089e173e70e2bfa8c3a60b2cb9cc))
+
 ## [1.0.2](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.1...growi-v1.0.2) (2026-12-15)
 
 

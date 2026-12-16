@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.4](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.3...shared-v1.0.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **tsconfig:** remove unnecessary 'types' entry from tsconfig.json ([c802664](https://github.com/UniPro-tech/BoardMembersSite/commit/c802664f7d71089e173e70e2bfa8c3a60b2cb9cc))
+
 ## [1.0.3](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.2...shared-v1.0.3) (2026-12-15)
 
 
