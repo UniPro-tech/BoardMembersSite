@@ -89,6 +89,7 @@ RUN chown node:node .next
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone/apps/dashboard ./
 COPY --from=builder --chown=node:node /app/apps/dashboard/.next/static ./.next/static
 
