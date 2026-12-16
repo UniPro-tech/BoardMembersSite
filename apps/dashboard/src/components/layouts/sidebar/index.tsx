@@ -67,11 +67,11 @@ const data = {
     },
   ],
   navSecondary: [
-    {
+    /*{
       title: "Support",
       url: "#",
       icon: <LifeBuoyIcon />,
-    },
+    },*/
     {
       title: "フィードバック",
       url: "https://github.com/UniPro-tech/BoardMembersSite/issues/new?template=enhance.yml",
