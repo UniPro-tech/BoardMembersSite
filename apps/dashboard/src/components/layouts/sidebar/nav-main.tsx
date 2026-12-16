@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRightIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
 import {
   Collapsible,
   CollapsibleContent,
@@ -25,13 +26,26 @@ export function NavMain({
     title: string;
     url: string;
     icon: React.ReactNode;
-    isActive?: boolean;
     items?: {
       title: string;
       url: string;
     }[];
   }[];
 }) {
+  const pathname = usePathname();
+
+  const isSectionOpen = (item: {
+    title: string;
+    url: string;
+    items?: { title: string; url: string }[];
+  }) =>
+    pathname === item.url ||
+    pathname.startsWith(`${item.url}/`) ||
+    item.items?.some(
+      (subItem) =>
+        pathname === subItem.url || pathname.startsWith(`${subItem.url}/`),
+    );
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>メンバー向けメニュー</SidebarGroupLabel>
@@ -39,7 +53,7 @@ export function NavMain({
         {items.map((item) => (
           <Collapsible
             key={item.title}
-            defaultOpen={item.isActive}
+            open={isSectionOpen(item)}
             render={<SidebarMenuItem />}
           >
             <SidebarMenuButton

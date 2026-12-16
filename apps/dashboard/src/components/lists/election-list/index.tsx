@@ -35,11 +35,18 @@ export function ElectionList({
 
   useEffect(() => {
     const fetchData = async () => {
+      // 検索条件が未指定のときは、ページコンポーネントから渡された
+      // defaultElections（すでに立候補・投票状態で絞り込まれているなど）を
+      // そのまま表示する。検索時だけサーバーから取得し直す。
+      if (andSearchQuery.length === 0 && orSearchQuery.length === 0) {
+        setElections(defaultElections);
+        return;
+      }
       const res = await searchElection(andSearchQuery, orSearchQuery);
       setElections(res);
     };
     fetchData();
-  }, [andSearchQuery, orSearchQuery]);
+  }, [andSearchQuery, orSearchQuery, defaultElections]);
 
   const { data: session } = useSession();
 

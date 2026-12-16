@@ -30,7 +30,6 @@ const data = {
       title: "議事録",
       url: "/council",
       icon: <ScaleIcon />,
-      isActive: true,
       items: [
         {
           title: "最近の議事録",
@@ -92,7 +91,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="2xl" render={<Link href="#" />}>
+            <SidebarMenuButton size="2xl" render={<Link href="/" />}>
               <div className="flex aspect-square size-16 items-center justify-center rounded-lg text-sidebar-primary-foreground">
                 <Image
                   src={"/img/unipro_logo.webp"}
