@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.8.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.16...dashboard-v1.8.0) (2026-12-16)
+
+
+### Features
+
+* **prisma:** prismaの構成を変更 ([a127dcb](https://github.com/UniPro-tech/BoardMembersSite/commit/a127dcb9e69f034ae0936af1ea27e0e2ff1df7b7))
+
+
+### Bug Fixes
+
+* **docker:** update Dockerfile to improve build process and streamline Prisma usage ([dcc1c87](https://github.com/UniPro-tech/BoardMembersSite/commit/dcc1c87590d7bf0e2a3b668d3e569d7073781f90))
+
 ## [1.7.16](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.7.15...dashboard-v1.7.16) (2026-12-15)
 
 
