@@ -1,9 +1,15 @@
 import type { CandidateDTO, VoteDTO } from "@board/shared/classes";
 import { useRouter } from "next/navigation";
 import type { Dispatch, SetStateAction } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   Item,
   ItemActions,
@@ -26,6 +32,7 @@ export function CandidateItem({
   setExistingVote: Dispatch<SetStateAction<VoteDTO | undefined>>;
 }) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   return (
     <Item variant={"outline"} id={candidate.id}>
       <ItemMedia variant="icon">
@@ -36,7 +43,26 @@ export function CandidateItem({
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{candidate.user.name}</ItemTitle>
-        <ItemDescription>{candidate.description}</ItemDescription>
+        {candidate.description && (
+          <Collapsible open={open} onOpenChange={setOpen}>
+            <CollapsibleTrigger
+              render={
+                <Button
+                  variant={"outline"}
+                  size={"sm"}
+                  className={"mt-1 w-fit"}
+                >
+                  {open ? "詳細を隠す" : "詳細を表示"}
+                </Button>
+              }
+            />
+            <CollapsibleContent>
+              <ItemDescription className="line-clamp-none">
+                {candidate.description}
+              </ItemDescription>
+            </CollapsibleContent>
+          </Collapsible>
+        )}
       </ItemContent>
       <ItemActions>
         <Button
