@@ -18,7 +18,7 @@ export default async function ElectionDetailPage({
   const candidates = await election.getCandidates();
   const candidatesJson = await Promise.all(candidates.map((c) => c.toJson()));
   return (
-    <div className="mx-auto max-w-6xl flex flex-col gap-4 p-4">
+    <div className="mx-auto w-full max-w-6xl flex flex-col gap-4 p-4">
       <ElectionDetailsCard election={election} />
       <CandidateList
         defaultCandidates={candidatesJson}

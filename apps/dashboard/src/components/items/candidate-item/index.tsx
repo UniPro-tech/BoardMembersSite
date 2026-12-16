@@ -57,7 +57,9 @@ export function CandidateItem({
               }
             />
             <CollapsibleContent>
-              <ItemDescription>{candidate.description}</ItemDescription>
+              <ItemDescription className="line-clamp-none">
+                {candidate.description}
+              </ItemDescription>
             </CollapsibleContent>
           </Collapsible>
         )}
