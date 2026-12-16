@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.4](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.3...dashboard-v1.11.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* sidebar user card re-render and font size scale inconsistencies ([#77](https://github.com/UniPro-tech/BoardMembersSite/issues/77)) ([fe496e2](https://github.com/UniPro-tech/BoardMembersSite/commit/fe496e2e4ac3cb80fc47483ed25b4c256f6190ce))
+
 ## [1.11.3](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.2...dashboard-v1.11.3) (2026-12-16)
 
 
