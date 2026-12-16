@@ -1,4 +1,4 @@
-name: release-please
+name: Release Please
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: release-please-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -17,6 +17,11 @@ jobs:
   release-please:
     name: Prepare or create release
     runs-on: ubuntu-latest
+
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      paths_released: ${{ steps.release.outputs.paths_released }}
+
     steps:
       - id: credentials
         name: Check GitHub App credentials
@@ -30,6 +35,7 @@ jobs:
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
+
       - id: app-token
         name: Create GitHub App token
         if: steps.credentials.outputs.configured == 'true'
@@ -40,10 +46,21 @@ jobs:
           permission-contents: write
           permission-issues: write
           permission-pull-requests: write
-      - name: Run Release Please
+
+      - id: release
+        name: Run Release Please
         if: steps.credentials.outputs.configured == 'true'
         uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  docker-build:
+    name: Trigger Docker Build
+    needs: release-please
+    if: needs.release-please.outputs.releases_created == 'true'
+    uses: ./.github/workflows/docker-build.yml
+    with:
+      paths_released: ${{ needs.release-please.outputs.paths_released }}
+    secrets: inherit
