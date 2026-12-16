@@ -4,8 +4,8 @@ import { ElectionList } from "@/components/lists/election-list";
 export const dynamic = "force-dynamic";
 
 export default async function CanStandPage() {
-  const elections = (await Election.findAll()).filter((election) =>
-    election.canStand,
+  const elections = (await Election.findAll()).filter(
+    (election) => election.canStand,
   );
   return (
     <main className="flex flex-col items-left justify-center p-6">
