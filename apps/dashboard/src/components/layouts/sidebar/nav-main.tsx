@@ -64,17 +64,14 @@ export function NavMain({
     setOpenSections(openTitles);
   }, [pathname, items]);
 
-  const handleOpenChange = useCallback(
-    (title: string, open: boolean) => {
-      setOpenSections((prev) => {
-        const next = new Set(prev);
-        if (open) next.add(title);
-        else next.delete(title);
-        return next;
-      });
-    },
-    [],
-  );
+  const handleOpenChange = useCallback((title: string, open: boolean) => {
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (open) next.add(title);
+      else next.delete(title);
+      return next;
+    });
+  }, []);
 
   return (
     <SidebarGroup>
