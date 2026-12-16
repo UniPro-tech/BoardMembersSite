@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.9.0...dashboard-v1.9.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* remove unnecessary console.log statements from search actions ([cd545d7](https://github.com/UniPro-tech/BoardMembersSite/commit/cd545d792cc803c41d707aa0a06f1c94a0c3fbeb))
+
 ## [1.9.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.11...dashboard-v1.9.0) (2026-12-16)
 
 
