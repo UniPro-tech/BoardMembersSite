@@ -88,11 +88,13 @@ Kubernetes へのデプロイ：
 
 ```bash
 # リポジトリルートで実行。実値はリポジトリルートの .env から読み込みます（.env はコミットされません）。
+# secret.yaml には boardmembers-secret や postgres-secret も含まれるため、
+# 生成結果を一時ファイルに出力し、boardmembers-bot-secret の文書だけを置き換えます。
 kubectl create secret generic boardmembers-bot-secret -n boardmembers \
   --from-env-file=.env \
   --dry-run=client -o yaml | \
 kubeseal --controller-namespace sealed-secrets --controller-name sealed-secrets-controller \
-  --format yaml > kustomizations/base/secret.yaml
+  --format yaml > /tmp/secret-bot.yaml
 ```
 
-生成した `kustomizations/base/secret.yaml` を `kubectl apply -k kustomizations/base` で適用してください。
+生成した `/tmp/secret-bot.yaml` の `boardmembers-bot-secret` 文書を `kustomizations/base/secret.yaml` の同名文書と置き換え、そのまま `kubectl apply -k kustomizations/base` で適用してください。

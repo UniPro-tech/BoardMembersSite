@@ -130,10 +130,20 @@ const applyTagChanges = async (
     next = next.filter((id) => !appliedStateIds.has(id));
   }
 
-  // タグ上限を超える場合は、状態タグおよび今回追加したタグから優先的に外す
+  // タグ上限を超える場合は、追加対象でも状態タグでもないタグから優先的に外す。
+  // それでも超える場合は、追加対象ではない状態タグから外す。
+  // 追加しようとしている状態タグ（例: レビュー待ち）は最後まで保持する。
   while (next.length > MAX_APPLIED_TAGS) {
-    const stateIds = new Set(stateTagIds(thread));
-    const id = next.find((nid) => stateIds.has(nid) || addSet.has(nid));
+    const currentStateIds = new Set(stateTagIds(thread));
+    const id = next.find(
+      (nid) => !addSet.has(nid) && !currentStateIds.has(nid),
+    );
+    if (id === undefined) break;
+    next = next.filter((nid) => nid !== id);
+  }
+  while (next.length > MAX_APPLIED_TAGS) {
+    const currentStateIds = new Set(stateTagIds(thread));
+    const id = next.find((nid) => currentStateIds.has(nid) && !addSet.has(nid));
     if (id === undefined) break;
     next = next.filter((nid) => nid !== id);
   }
@@ -171,19 +181,18 @@ const fetchThreadTranscript = async (
       (a, b) => a.createdTimestamp - b.createdTimestamp,
     );
 
-    // 100 件を超えるスレッドではスターターメッセージを別途取得して先頭に含める
-    if (thread.messageCount != null && thread.messageCount > 100) {
-      try {
-        const starter = await thread.fetchStarterMessage();
-        if (starter && !sorted.some((message) => message.id === starter.id)) {
-          sorted.unshift(starter);
-        }
-      } catch (error) {
-        console.error(
-          `[${thread.id}] スターターメッセージの取得に失敗しました:`,
-          error,
-        );
+    // スターターメッセージは message_count に含まれないため、
+    // 件数に関係なく別途取得して先頭に含める
+    try {
+      const starter = await thread.fetchStarterMessage();
+      if (starter && !sorted.some((message) => message.id === starter.id)) {
+        sorted.unshift(starter);
       }
+    } catch (error) {
+      console.error(
+        `[${thread.id}] スターターメッセージの取得に失敗しました:`,
+        error,
+      );
     }
 
     return sorted
@@ -264,12 +273,15 @@ const fetchFreshThread = async (
   thread: ThreadChannel,
 ): Promise<ThreadChannel> => {
   try {
-    const fetched = await discordClient.channels.fetch(thread.id);
+    const fetched = await discordClient.channels.fetch(thread.id, {
+      force: true,
+    });
     if (fetched != null && "appliedTags" in fetched) {
       return fetched as ThreadChannel;
     }
   } catch {
     // 取得に失敗した場合はイベント時点でのオブジェクトをそのまま使う
+    // 古いタグ情報で上書きしない
   }
   return thread;
 };
@@ -321,9 +333,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
       summary = await summarizeMinutes(thread.name, transcript);
     } catch (error) {
       console.error(`[${thread.id}] 要約に失敗しました:`, error);
-      if (generatingTagId) {
-        await applyTagChanges(thread, { remove: [generatingTagId] });
-      }
+      // 失敗時も `議事録生成中` タグは外さず、次回実行で再開できるようにする
       return;
     }
 
@@ -353,6 +363,16 @@ const handleSummarize = async (thread: ThreadChannel) => {
         if (e?.status !== 404 && e?.response?.status !== 404) {
           throw e;
         }
+      }
+    }
+
+    // 既存ページが別スレッドに属していないか確認（同名スレッドの誤紐付け防止）
+    if (pageId !== null) {
+      const existingMinute = await prisma.minute.findFirst({
+        where: { growiPageId: pageId },
+      });
+      if (existingMinute && existingMinute.discordThreadId !== thread.id) {
+        pageId = null;
       }
     }
 
