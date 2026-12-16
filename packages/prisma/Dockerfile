@@ -7,8 +7,8 @@ FROM node:lts-alpine3.25 AS runner
 # Set working directory
 WORKDIR /usr/src/app
 
-# Enable corepack for pnpm
-RUN corepack enable
+COPY --from=ghcr.io/pnpm/pnpm:12-alpine /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 # Copy root package files for workspace resolution
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
