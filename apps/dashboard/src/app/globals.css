@@ -58,6 +58,16 @@
   --text-h4--line-height: 1;
   --text-xs: 1.2rem;
   --text-xs--line-height: 1;
+  --text-base: 1.6rem;
+  --text-base--line-height: 2;
+  --text-lg: 1.8rem;
+  --text-lg--line-height: 1;
+  --text-xl: 2rem;
+  --text-xl--line-height: 1;
+  --text-2xl: 2.4rem;
+  --text-2xl--line-height: 1;
+  --text-4xl: 2.8rem;
+  --text-4xl--line-height: 1;
 }
 
 :root {
