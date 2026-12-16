@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.10](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.9...dashboard-v1.8.10) (2026-12-16)
+
+
+### Bug Fixes
+
+* update Dockerfile to correctly copy production assets and node_modules ([ab1a1ea](https://github.com/UniPro-tech/BoardMembersSite/commit/ab1a1ea09d7cb06ece243b9a7345ee777458515d))
+
 ## [1.8.9](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.8...dashboard-v1.8.9) (2026-12-16)
 
 
