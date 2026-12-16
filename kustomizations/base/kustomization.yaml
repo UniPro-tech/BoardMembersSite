@@ -9,4 +9,4 @@ resources:
   - db-service.yaml
   - secret.yaml
   - db-pv.yaml
-  #- prisma-migrate-job.yaml
+  - prisma-migrate-job.yaml
