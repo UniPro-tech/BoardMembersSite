@@ -13,7 +13,13 @@
     "packages/prisma": {
       "release-type": "node",
       "package-name": "@board/prisma",
-      "changelog-path": "packages/prisma/CHANGELOG.md"
+      "changelog-path": "packages/prisma/CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "path/to/prisma-migrate-job.yaml"
+        }
+      ]
     },
     "packages/growi": {
       "release-type": "node",
