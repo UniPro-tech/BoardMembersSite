@@ -74,7 +74,7 @@ const data = {
     },
     {
       title: "フィードバック",
-      url: "#",
+      url: "https://github.com/UniPro-tech/BoardMembersSite/issues/new?template=enhance.yml",
       icon: <SendIcon />,
     },
   ],
