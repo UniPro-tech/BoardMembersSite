@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.2...prisma-v1.1.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* update Dockerfile to include prisma migration command ([cfa5923](https://github.com/UniPro-tech/BoardMembersSite/commit/cfa59235ae0d563aa6f8e6f9994e653e2fbe48fc))
+
 ## [1.1.2](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.1...prisma-v1.1.2) (2026-12-16)
 
 
