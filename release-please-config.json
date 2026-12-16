@@ -4,7 +4,13 @@
     "apps/dashboard": {
       "release-type": "node",
       "package-name": "dashboard",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "/kustomizations/base/app-deploy.yaml"
+        }
+      ]
     },
     "apps/bot": {
       "release-type": "node",
