@@ -17,9 +17,8 @@
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
-          "type": "yaml",
-          "path": "/kustomizations/base/prisma-migrate-job.yaml",
-          "jsonpath": "$.spec.template.spec.containers[0].image"
+          "type": "generic",
+          "path": "/kustomizations/base/prisma-migrate-job.yaml"
         }
       ]
     },
