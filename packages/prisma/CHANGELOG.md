@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.0.2...prisma-v1.1.0) (2026-12-16)
+
+
+### Features
+
+* **prisma:** prismaの構成を変更 ([a127dcb](https://github.com/UniPro-tech/BoardMembersSite/commit/a127dcb9e69f034ae0936af1ea27e0e2ff1df7b7))
+
 ## [1.0.2](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.0.1...prisma-v1.0.2) (2026-12-15)
 
 
