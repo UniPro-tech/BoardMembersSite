@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.10.0...dashboard-v1.11.0) (2026-12-16)
+
+
+### Features
+
+* add can_stand and can_vote election pages ([#71](https://github.com/UniPro-tech/BoardMembersSite/issues/71)) ([b65d8a0](https://github.com/UniPro-tech/BoardMembersSite/commit/b65d8a0a8e0c4d5e4c0beed66493cca4e68dc82c))
+
 ## [1.10.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.9.1...dashboard-v1.10.0) (2026-12-16)
 
 
