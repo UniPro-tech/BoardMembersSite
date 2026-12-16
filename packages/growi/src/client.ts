@@ -1,4 +1,4 @@
-import { axiosInstanceManager } from "@growi/sdk-typescript";
+import { axiosInstanceManager, getGrowirestapiv3 } from "@growi/sdk-typescript";
 
 export const InitializeGrowiApiClient = (authData: {
   appName: string;
@@ -8,3 +8,79 @@ export const InitializeGrowiApiClient = (authData: {
 }) => {
   axiosInstanceManager.addAxiosInstance(authData);
 };
+
+const GROWI_APP_NAME = "boardmembers";
+
+const growiRest = getGrowirestapiv3();
+
+const growiRequestOptions = { appName: GROWI_APP_NAME };
+
+// GROWI の付与レベル。5 は「グループ限定」（付与グループのみ閲覧可能）。
+// 2 は「リンクを知っている人のみ」（GRANT_RESTRICTED）であり、グループ制限にはならない。
+const MINUTE_PAGE_GRANT = 5;
+
+export type GrantUserGroup = {
+  type: "GROUP" | "USER";
+  item: string;
+};
+
+export interface CreateMinutePageInput {
+  path: string;
+  body: string;
+  grantUserGroupIds: GrantUserGroup[];
+}
+
+export interface MinutePageResult {
+  id: string;
+  path: string;
+}
+
+/**
+ * GROWI に議事録ページを作成する。
+ * グループ制限（grantUserGroupIds）を付与して限定公開とする。
+ */
+export const createMinutePage = async (
+  input: CreateMinutePageInput,
+): Promise<MinutePageResult> => {
+  const response = await growiRest.postPage(
+    {
+      body: input.body,
+      path: input.path,
+      grant: MINUTE_PAGE_GRANT,
+      grantUserGroupIds: input.grantUserGroupIds,
+      pageTags: ["議事録"],
+    },
+    growiRequestOptions,
+  );
+
+  const page = response.page;
+  if (!page) {
+    throw new Error("GROWI への議事録ページ作成に失敗しました");
+  }
+
+  return { id: page.id, path: page.path };
+};
+
+/**
+ * GROWI ページを公開する（ダッシュボード上での公開操作。権限・グループ設定は変更しない）。
+ */
+export const publishPage = (pageId: string) =>
+  growiRest.putPublishByPageIdForPage({ pageId }, growiRequestOptions);
+
+/**
+ * GROWI ページを非公開にする（ダッシュボード上での非公開操作。権限・グループ設定は変更しない）。
+ */
+export const unpublishPage = (pageId: string) =>
+  growiRest.putUnpublishByPageIdForPage({ pageId }, growiRequestOptions);
+
+/**
+ * パス指定で GROWI ページを取得する。
+ */
+export const getPageByPath = (path: string) =>
+  growiRest.getPage({ path }, growiRequestOptions);
+
+/**
+ * 指定パス配下の子ページ一覧を取得する。
+ */
+export const getPageChildren = (path: string) =>
+  growiRest.getChildrenForPageListing({ path }, growiRequestOptions);

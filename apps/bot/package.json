@@ -2,7 +2,7 @@
   "name": "@board/bot",
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/index.ts",
+    "dev": "dotenv -e ../../.env -- node --watch src/index.ts",
     "start": "node src/index.ts",
     "lint": "biome check .",
     "lint:fix": "biome check . --write",
@@ -10,6 +10,9 @@
   },
   "dependencies": {
     "discord.js": "^14"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^11.1.0"
   },
   "version": "1.0.0"
 }

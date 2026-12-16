@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boardmembers-bot
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: boardmembers-bot
+  template:
+    metadata:
+      labels:
+        app: boardmembers-bot
+    spec:
+      containers:
+        - name: boardmembers-bot
+          image: registry.uniproject.jp/infra/board-bot:1.0.0 # x-release-please-version
+          envFrom:
+            - secretRef:
+                name: boardmembers-bot-secret
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+      imagePullSecrets:
+        - name: internal-harbor

@@ -57,7 +57,8 @@ export const ModelName = {
   Verification: 'Verification',
   Election: 'Election',
   Candidate: 'Candidate',
-  Vote: 'Vote'
+  Vote: 'Vote',
+  Minute: 'Minute'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -179,6 +180,23 @@ export const VoteScalarFieldEnum = {
 } as const
 
 export type VoteScalarFieldEnum = (typeof VoteScalarFieldEnum)[keyof typeof VoteScalarFieldEnum]
+
+
+export const MinuteScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  content: 'content',
+  discordThreadId: 'discordThreadId',
+  discordThreadUrl: 'discordThreadUrl',
+  growiPageId: 'growiPageId',
+  growiPageUrl: 'growiPageUrl',
+  status: 'status',
+  tags: 'tags',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MinuteScalarFieldEnum = (typeof MinuteScalarFieldEnum)[keyof typeof MinuteScalarFieldEnum]
 
 
 export const SortOrder = {
