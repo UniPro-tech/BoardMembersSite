@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.11...dashboard-v1.9.0) (2026-12-16)
+
+
+### Features
+
+* add advanced IP address handling to auth configuration ([b51e469](https://github.com/UniPro-tech/BoardMembersSite/commit/b51e469e9a7e160f2bfa86c8e8309f42876eeacf))
+
 ## [1.8.11](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.10...dashboard-v1.8.11) (2026-12-16)
 
 
