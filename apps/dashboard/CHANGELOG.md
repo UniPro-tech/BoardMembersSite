@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.8.5](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.4...dashboard-v1.8.5) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @board/prisma bumped to 1.1.4
+    * @board/shared bumped to 1.0.8
+
 ## [1.8.4](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.8.3...dashboard-v1.8.4) (2026-12-16)
 
 

@@ -1,7 +1,7 @@
 {
-  "apps/dashboard": "1.8.4",
+  "apps/dashboard": "1.8.5",
   "apps/bot": "1.0.0",
-  "packages/prisma": "1.1.3",
+  "packages/prisma": "1.1.4",
   "packages/growi": "1.0.3",
-  "packages/shared": "1.0.7"
+  "packages/shared": "1.0.8"
 }

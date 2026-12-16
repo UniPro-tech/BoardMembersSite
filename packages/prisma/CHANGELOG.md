@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.3...prisma-v1.1.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* update Dockerfile to use pnpmx for prisma migration command ([cfce1e7](https://github.com/UniPro-tech/BoardMembersSite/commit/cfce1e710e2641e754a50c4694af4fb8b3a5442f))
+
 ## [1.1.3](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.2...prisma-v1.1.3) (2026-12-16)
 
 
