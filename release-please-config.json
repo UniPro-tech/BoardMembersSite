@@ -17,7 +17,7 @@
       "extra-files": [
         {
           "type": "generic",
-          "path": "path/to/prisma-migrate-job.yaml"
+          "path": "kustomizations/base/prisma-migrate-job.yaml"
         }
       ]
     },
