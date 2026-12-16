@@ -81,9 +81,7 @@ export function NavMain({
           <Collapsible
             key={item.title}
             open={openSections.has(item.title) || isSectionOpen(item)}
-            onOpenChange={(open: boolean) =>
-              handleOpenChange(item.title, open)
-            }
+            onOpenChange={(open: boolean) => handleOpenChange(item.title, open)}
             render={<SidebarMenuItem />}
           >
             <SidebarMenuButton
