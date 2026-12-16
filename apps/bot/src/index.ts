@@ -133,11 +133,18 @@ const applyTagChanges = async (
   // タグ上限を超える場合は、追加対象でも状態タグでもないタグから優先的に外す。
   // それでも超える場合は、追加対象ではない状態タグから外す。
   // 追加しようとしている状態タグ（例: レビュー待ち）は最後まで保持する。
+  // 可決・否決（議決結果タグ）も保護対象とし、上限超過時の外し候補から除外する。
+  const approvedTagId = findTagId(thread, TAG_APPROVED);
+  const rejectedTagId = findTagId(thread, TAG_REJECTED);
+  const protectedIds = new Set<string>([
+    ...addSet,
+    ...stateTagIds(thread),
+    ...(approvedTagId ? [approvedTagId] : []),
+    ...(rejectedTagId ? [rejectedTagId] : []),
+  ]);
+
   while (next.length > MAX_APPLIED_TAGS) {
-    const currentStateIds = new Set(stateTagIds(thread));
-    const id = next.find(
-      (nid) => !addSet.has(nid) && !currentStateIds.has(nid),
-    );
+    const id = next.find((nid) => !protectedIds.has(nid));
     if (id === undefined) break;
     next = next.filter((nid) => nid !== id);
   }
@@ -267,23 +274,26 @@ ${threadName}
 /**
  * イベント取得時のスレッドオブジェクトを、可能なら最新の状態に取り直す。
  * タグ変更の直前に呼び出すことで、利用者の操作を上書きしないようにする。
+ * fresh が false の場合は取得に失敗しており、古いタグ情報に基づいた更新を行わない。
  */
+type FreshThreadResult = { thread: ThreadChannel; fresh: boolean };
+
 const fetchFreshThread = async (
   discordClient: Client,
   thread: ThreadChannel,
-): Promise<ThreadChannel> => {
+): Promise<FreshThreadResult> => {
   try {
     const fetched = await discordClient.channels.fetch(thread.id, {
       force: true,
     });
     if (fetched != null && "appliedTags" in fetched) {
-      return fetched as ThreadChannel;
+      return { thread: fetched as ThreadChannel, fresh: true };
     }
   } catch {
-    // 取得に失敗した場合はイベント時点でのオブジェクトをそのまま使う
-    // 古いタグ情報で上書きしない
+    // 取得に失敗した場合はイベント時点でのオブジェクトをそのまま返す
+    // 古いタグ情報で上書きしないよう、呼び出し側で fresh=false をチェックする
   }
-  return thread;
+  return { thread, fresh: false };
 };
 
 /**
@@ -373,6 +383,24 @@ const handleSummarize = async (thread: ThreadChannel) => {
       });
       if (existingMinute && existingMinute.discordThreadId !== thread.id) {
         pageId = null;
+        // 別スレッドに紐付いているページなので、サフィックス付きパスで既存ページを確認する
+        pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
+        try {
+          const existingPage = await getPageByPath(pagePath);
+          const suffixPageId = existingPage.page.id;
+          if (suffixPageId) {
+            const suffixMinute = await prisma.minute.findFirst({
+              where: { growiPageId: suffixPageId },
+            });
+            if (!suffixMinute || suffixMinute.discordThreadId === thread.id) {
+              pageId = suffixPageId;
+            } else {
+              pageId = null;
+            }
+          }
+        } catch {
+          // 404 などでサフィックス付きページが見つからない場合は、pageId は null のまま新規作成フローへ
+        }
       }
     }
 
@@ -417,22 +445,28 @@ const handleSummarize = async (thread: ThreadChannel) => {
     });
 
     // Discord タグ更新：直前のタグ状態を再取得してから差分を計算し、利用者の変更を上書きしない
-    const tagThread = await fetchFreshThread(client, thread);
-    const nextIds = await applyTagChanges(tagThread, {
-      add: reviewTagId ? [reviewTagId] : [],
-      remove: [generatingTagId, pendingTagId].filter(
-        (id): id is string => id !== undefined,
-      ),
-    });
-    const names = tagNameById(tagThread);
-    const nextNames = nextIds
-      .map((id) => names.get(id))
-      .filter((name): name is string => name !== undefined);
+    const { thread: tagThread, fresh } = await fetchFreshThread(client, thread);
+    if (!fresh) {
+      console.log(
+        `[${thread.id}] スレッドの最新状態を取得できなかったため、タグ更新をスキップします`,
+      );
+    } else {
+      const nextIds = await applyTagChanges(tagThread, {
+        add: reviewTagId ? [reviewTagId] : [],
+        remove: [generatingTagId, pendingTagId].filter(
+          (id): id is string => id !== undefined,
+        ),
+      });
+      const names = tagNameById(tagThread);
+      const nextNames = nextIds
+        .map((id) => names.get(id))
+        .filter((name): name is string => name !== undefined);
 
-    await prisma.minute.update({
-      where: { id: minute.id },
-      data: { tags: nextNames },
-    });
+      await prisma.minute.update({
+        where: { id: minute.id },
+        data: { tags: nextNames },
+      });
+    }
 
     console.log(
       `[${thread.id}] 議事録を${isNewPage ? "作成" : "既存ページに紐付け"}しました: ${pagePath}`,
@@ -479,7 +513,7 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   if (minute.status === "unpublished" && isNonPublic) return;
 
   // 最新のタグ状態を取得（処理中の利用者操作を反映）
-  const tagThread = await fetchFreshThread(client, thread);
+  const { thread: tagThread, fresh } = await fetchFreshThread(client, thread);
   const currentIsPublic =
     publicTagId !== undefined && tagThread.appliedTags.includes(publicTagId);
   const currentIsNonPublic =
@@ -577,6 +611,13 @@ const handlePublishChange = async (thread: ThreadChannel) => {
         rollbackError,
       );
     }
+    return;
+  }
+
+  if (!fresh) {
+    console.log(
+      `[${thread.id}] スレッドの最新状態を取得できなかったため、タグ更新をスキップします`,
+    );
     return;
   }
 
