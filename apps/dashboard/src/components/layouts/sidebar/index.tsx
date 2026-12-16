@@ -73,7 +73,7 @@ const data = {
       icon: <LifeBuoyIcon />,
     },
     {
-      title: "Feedback",
+      title: "フィードバック",
       url: "#",
       icon: <SendIcon />,
     },

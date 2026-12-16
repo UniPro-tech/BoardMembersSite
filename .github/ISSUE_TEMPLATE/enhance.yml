@@ -1,0 +1,23 @@
+---
+name: Enhancement request
+description: "既存機能/新機能の改善リクエスト"
+labels: kind/enhancement
+#projects: ["UniPro-tech/24"]
+body:
+  - type: textarea
+    id: enhancement-summary
+    attributes:
+      label: 改善の内容
+      description: 改善の内容についてまとめてください。
+      placeholder: "例:「〇〇の挙動を△△にしてほしい。」「デザインを〇〇のように変えてほしい。」 「〇〇の機能がほしい。」"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: なぜその機能/改善が必要ですか？
+      description: 問題の内容を明確かつ簡潔に記述してください。
+      placeholder: |
+        例:「〇〇のたびにいつもイライラします。」「〇〇の際にこの機能がないため△△できません。」
+    validations:
+      required: true
