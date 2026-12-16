@@ -1,0 +1,32 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: boardmembers-prisma-migrate
+  annotations:
+    argocd-image-updater.argoproj.io/image: board-prisma=registry.uniproject.jp/infra/board-prisma
+spec:
+  template:
+    metadata:
+      labels:
+        app: boardmembers-prisma-migrate
+      annotations:
+        argocd-image-updater.argoproj.io/image: board-prisma=registry.uniproject.jp/infra/board-prisma
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: prisma-migrate
+          image: registry.uniproject.jp/infra/board-prisma:1.0.0
+          command:
+            - pnpm
+            - dlx
+            - prisma@7
+            - migrate
+            - deploy
+            - --schema
+            - packages/prisma/prisma/schema.prisma
+          envFrom:
+            - secretRef:
+                name: boardmembers-secret
+      imagePullSecrets:
+        - name: internal-harbor

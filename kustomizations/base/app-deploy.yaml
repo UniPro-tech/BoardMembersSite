@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: boardmembers
+  annotations:
+    argocd-image-updater.argoproj.io/image: board-dashboard=registry.uniproject.jp/infra/board-dashboard
 spec:
   replicas: 1
   selector:
@@ -11,10 +13,15 @@ spec:
     metadata:
       labels:
         app: boardmembers
+      annotations:
+        argocd-image-updater.argoproj.io/image: board-dashboard=registry.uniproject.jp/infra/board-dashboard
     spec:
       containers:
         - name: boardmembers
           image: registry.uniproject.jp/infra/board-dashboard:1.0.0
+          command:
+            - node
+            - server.js
           ports:
             - containerPort: 3000
           envFrom:
