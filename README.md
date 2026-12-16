@@ -88,6 +88,9 @@ Kubernetes へのデプロイ：
 
 ```bash
 # リポジトリルートで実行。実値はリポジトリルートの .env から読み込みます（.env はコミットされません）。
+# 一時ファイルは mktemp で作成し、スクリプト終了時に trap で削除する（パーミッション漏洩を防ぐ）。
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
 # secret.yaml には boardmembers-secret や postgres-secret も含まれるため、
 # 生成結果を一時ファイルに出力し、boardmembers-bot-secret の文書だけを置き換えます。
 # --from-env-file は引用符を除去しないため、dotenv と同様に値の周囲の引用符・
@@ -106,13 +109,16 @@ grep -E '^(DISCORD_BOT_TOKEN|DISCORD_FORUM_CHANNEL_ID|OPENROUTER_API_KEY|OPENROU
     }
     sub(/[[:space:]]+#.*$/, "", val)
     print key "=" val
-  }' > /tmp/.env.clean
+  }' > "$TMP_DIR/.env.clean"
 
 kubectl create secret generic boardmembers-bot-secret -n boardmembers \
-  --from-env-file=/tmp/.env.clean \
+  --from-env-file="$TMP_DIR/.env.clean" \
   --dry-run=client -o yaml | \
 kubeseal --controller-namespace sealed-secrets --controller-name sealed-secrets-controller \
-  --format yaml > /tmp/secret-bot.yaml
+  --format yaml > "$TMP_DIR/secret-bot.yaml"
 ```
 
-生成した `/tmp/secret-bot.yaml` の `boardmembers-bot-secret` 文書を `kustomizations/base/secret.yaml` の同名文書と置き換え、そのまま `kubectl apply -k kustomizations/base` で適用してください。
+生成した `$TMP_DIR/secret-bot.yaml` の `boardmembers-bot-secret` 文書を `kustomizations/base/secret.yaml` の同名文書と置き換え、`kubectl apply -k kustomizations/base` で適用してください。
+適用後、ボットの Deployment を再起動して新しい Secret を反映してください。
+
+kubectl rollout restart deployment boardmembers-bot -n boardmembers

@@ -1,5 +1,6 @@
 import {
   createMinutePage,
+  getPageById,
   getPageByPath,
   InitializeGrowiApiClient,
   publishPage,
@@ -404,8 +405,16 @@ const handleSummarize = async (thread: ThreadChannel) => {
               pageId = null;
             }
           }
-        } catch {
-          // 404 などでサフィックス付きページが見つからない場合は、pageId は null のまま新規作成フローへ
+        } catch (error: unknown) {
+          const e = error as {
+            status?: number;
+            response?: { status?: number };
+          };
+          // 404 のみ pageId は null のまま新規作成フローへ。503 などの検索エラーや
+          // 所有者検索の失敗は無視せず処理を中断する。
+          if (e?.status !== 404 && e?.response?.status !== 404) {
+            throw error;
+          }
         }
       }
     }
@@ -501,6 +510,9 @@ const handlePublishChange = async (thread: ThreadChannel) => {
     nonPublicTagId !== undefined && thread.appliedTags.includes(nonPublicTagId);
   if (!isPublic && !isNonPublic) return;
 
+  // 書き込み前の GROWI 公開状態を保存（DB 更新失敗時のロールバック用）
+  const prePublishState = await getPagePublishState(minute.growiPageId);
+
   // 公開と非公開の両方が付いている場合は判断が一意ではないため実行しない
   if (isPublic && isNonPublic) {
     const changes: { add?: string[]; remove?: string[] } = {
@@ -519,7 +531,14 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   if (minute.status === "unpublished" && isNonPublic) return;
 
   // 最新のタグ状態を取得（処理中の利用者操作を反映）
-  const { thread: tagThread } = await fetchFreshThread(client, thread);
+  // 取得に失敗した場合は古いイベントで GROWI/DB を更新せず、処理をスキップする
+  const { thread: tagThread, fresh } = await fetchFreshThread(client, thread);
+  if (!fresh) {
+    console.log(
+      `[${thread.id}] スレッドの最新状態を取得できなかったため、処理をスキップします`,
+    );
+    return;
+  }
   const currentIsPublic =
     publicTagId !== undefined && tagThread.appliedTags.includes(publicTagId);
   const currentIsNonPublic =
@@ -527,8 +546,9 @@ const handlePublishChange = async (thread: ThreadChannel) => {
     tagThread.appliedTags.includes(nonPublicTagId);
 
   // 利用者が処理中の間に状態を変更していた場合は、古い要求を無視して現在の状態に合わせる
+  // どちらか一方だけが付いている場合に限り状態を更新し、両方ある場合とどちらもない場合はスキップする
   if (currentIsPublic !== isPublic || currentIsNonPublic !== isNonPublic) {
-    if (currentIsPublic) {
+    if (currentIsPublic && !currentIsNonPublic) {
       try {
         await publishPage(minute.growiPageId);
         await prisma.minute.update({
@@ -540,14 +560,17 @@ const handlePublishChange = async (thread: ThreadChannel) => {
           `[${thread.id}] 現在の状態への同期に失敗しました:`,
           error,
         );
-        try {
-          await unpublishPage(minute.growiPageId);
-        } catch {
-          // ロールバックも失敗した場合はログのみ
-        }
+        await rollbackAndRestoreReviewTag(
+          minute,
+          prePublishState,
+          tagThread,
+          publicTagId,
+          nonPublicTagId,
+          reviewTagId,
+        );
         return;
       }
-    } else if (currentIsNonPublic) {
+    } else if (currentIsNonPublic && !currentIsPublic) {
       try {
         await unpublishPage(minute.growiPageId);
         await prisma.minute.update({
@@ -559,11 +582,14 @@ const handlePublishChange = async (thread: ThreadChannel) => {
           `[${thread.id}] 現在の状態への同期に失敗しました:`,
           error,
         );
-        try {
-          await publishPage(minute.growiPageId);
-        } catch {
-          // ロールバックも失敗した場合はログのみ
-        }
+        await rollbackAndRestoreReviewTag(
+          minute,
+          prePublishState,
+          tagThread,
+          publicTagId,
+          nonPublicTagId,
+          reviewTagId,
+        );
         return;
       }
     }
@@ -597,7 +623,7 @@ const handlePublishChange = async (thread: ThreadChannel) => {
     return;
   }
 
-  // DB 更新に失敗した場合は GROWI の変更をロールバックし、状態の不整合を防ぐ
+  // DB 更新に失敗した場合は GROWI の変更を書き込み前の状態にロールバックし、状態の不整合を防ぐ
   try {
     await prisma.minute.update({
       where: { id: minute.id },
@@ -605,29 +631,14 @@ const handlePublishChange = async (thread: ThreadChannel) => {
     });
   } catch (error) {
     console.error(`[${thread.id}] DB 更新に失敗しました:`, error);
-    try {
-      if (isPublic) {
-        await unpublishPage(minute.growiPageId);
-      } else {
-        await publishPage(minute.growiPageId);
-      }
-    } catch (rollbackError) {
-      console.error(
-        `[${thread.id}] GROWI ロールバックに失敗しました:`,
-        rollbackError,
-      );
-    }
-    // レビュー待ちタグを復元し、再試行できる状態にする
-    const { thread: tagThread, fresh } = await fetchFreshThread(client, thread);
-    if (fresh && reviewTagId) {
-      await applyTagChanges(tagThread, {
-        add: [reviewTagId],
-        remove: [
-          ...(publicTagId !== undefined ? [publicTagId] : []),
-          ...(nonPublicTagId !== undefined ? [nonPublicTagId] : []),
-        ],
-      });
-    }
+    await rollbackAndRestoreReviewTag(
+      minute,
+      prePublishState,
+      thread,
+      publicTagId,
+      nonPublicTagId,
+      reviewTagId,
+    );
     return;
   }
 
@@ -669,6 +680,15 @@ const handlePublishChange = async (thread: ThreadChannel) => {
       }
     } catch (error) {
       console.error(`[${thread.id}] 最終同期に失敗しました:`, error);
+      await rollbackAndRestoreReviewTag(
+        minute,
+        prePublishState,
+        finalThread,
+        publicTagId,
+        nonPublicTagId,
+        reviewTagId,
+      );
+      return;
     }
   }
 
@@ -739,6 +759,63 @@ client.on(Events.ThreadUpdate, async (oldThread, newThread) => {
     console.error(`[${newThread.id}] ThreadUpdate エラー:`, error);
   }
 });
+
+/**
+ * GROWI ページの現在の公開状態を取得する。
+ * 取得に失敗した場合は null を返す。
+ */
+async function getPagePublishState(
+  pageId: string,
+): Promise<"public" | "non-public" | null> {
+  try {
+    const response = await getPageById(pageId);
+    return response.page.isPublish ? "public" : "non-public";
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * GROWI ページの公開状態と書き込み前の DB 状態を元に戻し、レビュー待ちタグを復元する。
+ */
+async function rollbackAndRestoreReviewTag(
+  minute: Minute,
+  prePublishState: "public" | "non-public" | null,
+  thread: ThreadChannel,
+  publicTagId: string | undefined,
+  nonPublicTagId: string | undefined,
+  reviewTagId: string | undefined,
+): Promise<void> {
+  // GROWI ページを書き込み前の状態に戻す（状態を取得できていなければ変更できないためスキップ）
+  if (prePublishState === "public") {
+    await publishPage(minute.growiPageId);
+  } else if (prePublishState === "non-public") {
+    await unpublishPage(minute.growiPageId);
+  }
+
+  // DB の状態をレビュー中に戻し、GROWI/DB との整合性を保つ
+  try {
+    await prisma.minute.update({
+      where: { id: minute.id },
+      data: { status: "review" },
+    });
+  } catch (error) {
+    console.error(
+      `[${thread.id}] ロールバック時の DB 更新に失敗しました:`,
+      error,
+    );
+  }
+
+  // レビュー待ちタグを再追加し、公開/非公開タグを削除する
+  const changes: { add?: string[]; remove?: string[] } = {
+    add: reviewTagId ? [reviewTagId] : [],
+    remove: [
+      ...(publicTagId !== undefined ? [publicTagId] : []),
+      ...(nonPublicTagId !== undefined ? [nonPublicTagId] : []),
+    ],
+  };
+  await applyTagChanges(thread, changes);
+}
 
 client.on(Events.Error, (error) =>
   console.error("Discord クライアントエラー:", error),

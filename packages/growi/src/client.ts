@@ -79,6 +79,13 @@ export const getPageByPath = (path: string) =>
   growiRest.getPage({ path }, growiRequestOptions);
 
 /**
+ * ページ ID 指定で GROWI ページを取得する。
+ * ページの公開状態（isPublish）などを取得するために使用する。
+ */
+export const getPageById = (pageId: string) =>
+  growiRest.getPage({ pageId }, growiRequestOptions);
+
+/**
  * 指定パス配下の子ページ一覧を取得する。
  */
 export const getPageChildren = (path: string) =>
