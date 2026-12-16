@@ -4,7 +4,7 @@ import { ScaleIcon, SendIcon, VoteIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type * as React from "react";
+import * as React from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,7 +17,7 @@ import {
 import { authClient } from "@/libs/auth-client";
 import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
-import { NavUser } from "./nav-user";
+import { isSameUser, NavUser, type NavUserUser } from "./nav-user";
 
 const data = {
   user: {
@@ -86,6 +86,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   } = authClient.useSession();
   if (!session && !sessionIsPending && !sessionIsRefetching)
     redirect("/signin");
+
+  // セッションの再取得（ページ遷移やフォーカス時など）ごとに
+  // ユーザーカードを丸ごと再レンダリングしないよう、ユーザーが
+  // 実際に変更されたときだけ状態を反映する。
+  const [user, setUser] = React.useState<NavUserUser>(session?.user);
+  React.useEffect(() => {
+    if (isSameUser(user, session?.user)) return;
+    setUser(session?.user);
+  }, [session?.user, user]);
   return (
     <Sidebar variant="sidebar" {...props}>
       <SidebarHeader>
@@ -114,7 +123,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={session?.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   );
