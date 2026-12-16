@@ -20,7 +20,6 @@ export const searchCandidate = async (
       OR: or.length === 0 ? undefined : or,
     },
   });
-  console.log(dbRes);
   const res = await Promise.all(
     dbRes.map(async (data) => Candidate.fromPrisma(data).toJson()),
   );

@@ -14,7 +14,6 @@ export const searchElection = async (
       OR: or.length === 0 ? undefined : or,
     },
   });
-  console.log(dbRes);
   const res = dbRes.map((data) => Election.fromPrisma(data).toJson());
   return res;
 };
