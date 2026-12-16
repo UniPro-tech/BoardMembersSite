@@ -354,6 +354,9 @@ const handleSummarize = async (thread: ThreadChannel) => {
 
     try {
       const existingPage = await getPageByPath(pagePath);
+      if (!existingPage?.page?.id) {
+        throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
+      }
       pageId = existingPage.page.id;
     } catch (error: unknown) {
       const err = error as { status?: number; response?: { status?: number } };
@@ -367,6 +370,9 @@ const handleSummarize = async (thread: ThreadChannel) => {
       pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
       try {
         const existingPage = await getPageByPath(pagePath);
+        if (!existingPage?.page?.id) {
+          throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
+        }
         pageId = existingPage.page.id; // 前回の失敗で残ったページを再利用（冪等な再開）
       } catch (err2: unknown) {
         const e = err2 as { status?: number; response?: { status?: number } };
@@ -610,6 +616,17 @@ const handlePublishChange = async (thread: ThreadChannel) => {
         `[${thread.id}] GROWI ロールバックに失敗しました:`,
         rollbackError,
       );
+    }
+    // レビュー待ちタグを復元し、再試行できる状態にする
+    const { thread: tagThread, fresh } = await fetchFreshThread(client, thread);
+    if (fresh && reviewTagId) {
+      await applyTagChanges(tagThread, {
+        add: [reviewTagId],
+        remove: [
+          ...(publicTagId !== undefined ? [publicTagId] : []),
+          ...(nonPublicTagId !== undefined ? [nonPublicTagId] : []),
+        ],
+      });
     }
     return;
   }
