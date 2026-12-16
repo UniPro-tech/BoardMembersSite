@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: boardmembers
-          image: registry.uniproject.jp/infra/board-dashboard:1.8.1 # x-release-please-version
+          image: registry.uniproject.jp/infra/board-dashboard:1.8.2 # x-release-please-version
           command:
             - node
             - server.js
