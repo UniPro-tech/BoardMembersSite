@@ -346,8 +346,8 @@ const handleSummarize = async (thread: ThreadChannel) => {
       }
       pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
       try {
-        await getPageByPath(pagePath);
-        throw new Error(`GROWI ページパスが既に存在します: ${pagePath}`);
+        const existingPage = await getPageByPath(pagePath);
+        pageId = existingPage.id; // 前回の失敗で残ったページを再利用（冪等な再開）
       } catch (err2: unknown) {
         const e = err2 as { status?: number; response?: { status?: number } };
         if (e?.status !== 404 && e?.response?.status !== 404) {
@@ -440,6 +440,23 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   const isNonPublic =
     nonPublicTagId !== undefined && thread.appliedTags.includes(nonPublicTagId);
   if (!isPublic && !isNonPublic) return;
+
+  // 公開と非公開の両方が付いている場合は判断が一意ではないため実行しない
+  if (isPublic && isNonPublic) {
+    const changes: { add?: string[]; remove?: string[] } = {
+      add: reviewTagId ? [reviewTagId] : [],
+      remove: [
+        ...(publicTagId !== undefined ? [publicTagId] : []),
+        ...(nonPublicTagId !== undefined ? [nonPublicTagId] : []),
+      ],
+    };
+    await applyTagChanges(thread, changes);
+    return;
+  }
+
+  // DB 状態がタグと既に一致する場合はスキップ（冪等な再開）
+  if (minute.status === "published" && isPublic) return;
+  if (minute.status === "unpublished" && isNonPublic) return;
 
   try {
     if (isPublic) {

@@ -22,6 +22,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CouncilMinutesPage() {
   const minutes = await prisma.minute.findMany({
+    where: { status: "published" },
     orderBy: { createdAt: "desc" },
   });
 
