@@ -547,6 +547,7 @@ const handlePublishChange = async (thread: ThreadChannel) => {
 
   // 利用者が処理中の間に状態を変更していた場合は、古い要求を無視して現在の状態に合わせる
   // どちらか一方だけが付いている場合に限り状態を更新し、両方ある場合とどちらもない場合はスキップする
+  let wrotePublished = isPublic;
   if (currentIsPublic !== isPublic || currentIsNonPublic !== isNonPublic) {
     if (currentIsPublic && !currentIsNonPublic) {
       try {
@@ -593,15 +594,7 @@ const handlePublishChange = async (thread: ThreadChannel) => {
         return;
       }
     }
-    await applyTagChanges(tagThread, {
-      remove: reviewTagId ? [reviewTagId] : [],
-    });
-    console.log(
-      `[${thread.id}] 利用者の最終状態に合わせて GROWI ページを ${
-        currentIsPublic ? "公開" : "非公開"
-      } にしました`,
-    );
-    return;
+    wrotePublished = currentIsPublic;
   }
 
   try {
@@ -659,7 +652,6 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   const finalIsNonPublic =
     nonPublicTagId !== undefined &&
     finalThread.appliedTags.includes(nonPublicTagId);
-  const wrotePublished = isPublic;
 
   // 利用者が GROWI/DB 更新中に公開/非公開を切り替えていた場合は、
   // 最新の Discord タグ状態に合わせて GROWI と DB を再同期する
