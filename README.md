@@ -90,8 +90,16 @@ Kubernetes へのデプロイ：
 # リポジトリルートで実行。実値はリポジトリルートの .env から読み込みます（.env はコミットされません）。
 # secret.yaml には boardmembers-secret や postgres-secret も含まれるため、
 # 生成結果を一時ファイルに出力し、boardmembers-bot-secret の文書だけを置き換えます。
+# --from-env-file は引用符を除去しないため、dotenv と同様に引用符・インラインコメントを
+# 解析したクリーンな値を一時ファイルに書き出してから Secret を生成します。
+# ボットに必要なキーのみを抽出し、ダッシュボード用の認証シークレット等を Pod に持ち込まない。
+grep -E '^(DISCORD_BOT_TOKEN|DISCORD_FORUM_CHANNEL_ID|OPENROUTER_API_KEY|OPENROUTER_BASE_URL|OPENROUTER_MODEL|GROWI_BASE_URL|GROWI_API_TOKEN|GROWI_MINUTE_PAGE_DIR|GROWI_MINUTE_GRANT_GROUP_ID|DATABASE_URL)=' .env | \
+  sed 's/#.*//' | \
+  sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' | \
+  sed 's/^"//; s/"$//; s/'"'"'//g' > /tmp/.env.clean
+
 kubectl create secret generic boardmembers-bot-secret -n boardmembers \
-  --from-env-file=.env \
+  --from-env-file=/tmp/.env.clean \
   --dry-run=client -o yaml | \
 kubeseal --controller-namespace sealed-secrets --controller-name sealed-secrets-controller \
   --format yaml > /tmp/secret-bot.yaml

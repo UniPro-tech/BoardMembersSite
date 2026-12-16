@@ -10,7 +10,9 @@ COPY . .
 
 RUN pnpm install --frozen-lockfile
 # @board/prisma/client の生成（Prisma CLI は devDependencies に含まれる）
-RUN pnpm --filter @board/prisma db:types:generate
+# generate 時にも設定を読み込むため、ビルド専用のダミー DATABASE_URL を渡す。
+# 本番の認証情報は使用せず、実行時の設定にも影響させない。
+RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" pnpm --filter @board/prisma db:types:generate
 
 WORKDIR /app/apps/bot
 

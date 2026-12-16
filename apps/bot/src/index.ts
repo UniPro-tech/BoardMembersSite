@@ -344,7 +344,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
 
     try {
       const existingPage = await getPageByPath(pagePath);
-      pageId = existingPage.id;
+      pageId = existingPage.page.id;
     } catch (error: unknown) {
       const err = error as { status?: number; response?: { status?: number } };
       if (err?.status !== 404 && err?.response?.status !== 404) {
@@ -357,7 +357,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
       pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
       try {
         const existingPage = await getPageByPath(pagePath);
-        pageId = existingPage.id; // 前回の失敗で残ったページを再利用（冪等な再開）
+        pageId = existingPage.page.id; // 前回の失敗で残ったページを再利用（冪等な再開）
       } catch (err2: unknown) {
         const e = err2 as { status?: number; response?: { status?: number } };
         if (e?.status !== 404 && e?.response?.status !== 404) {
@@ -431,7 +431,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
 
     await prisma.minute.update({
       where: { id: minute.id },
-      data: { status: "review", tags: nextNames },
+      data: { tags: nextNames },
     });
 
     console.log(
@@ -478,6 +478,66 @@ const handlePublishChange = async (thread: ThreadChannel) => {
   if (minute.status === "published" && isPublic) return;
   if (minute.status === "unpublished" && isNonPublic) return;
 
+  // 最新のタグ状態を取得（処理中の利用者操作を反映）
+  const tagThread = await fetchFreshThread(client, thread);
+  const currentIsPublic =
+    publicTagId !== undefined && tagThread.appliedTags.includes(publicTagId);
+  const currentIsNonPublic =
+    nonPublicTagId !== undefined &&
+    tagThread.appliedTags.includes(nonPublicTagId);
+
+  // 利用者が処理中の間に状態を変更していた場合は、古い要求を無視して現在の状態に合わせる
+  if (currentIsPublic !== isPublic || currentIsNonPublic !== isNonPublic) {
+    if (currentIsPublic) {
+      try {
+        await publishPage(minute.growiPageId);
+        await prisma.minute.update({
+          where: { id: minute.id },
+          data: { status: "published" },
+        });
+      } catch (error) {
+        console.error(
+          `[${thread.id}] 現在の状態への同期に失敗しました:`,
+          error,
+        );
+        try {
+          await unpublishPage(minute.growiPageId);
+        } catch {
+          // ロールバックも失敗した場合はログのみ
+        }
+        return;
+      }
+    } else if (currentIsNonPublic) {
+      try {
+        await unpublishPage(minute.growiPageId);
+        await prisma.minute.update({
+          where: { id: minute.id },
+          data: { status: "unpublished" },
+        });
+      } catch (error) {
+        console.error(
+          `[${thread.id}] 現在の状態への同期に失敗しました:`,
+          error,
+        );
+        try {
+          await publishPage(minute.growiPageId);
+        } catch {
+          // ロールバックも失敗した場合はログのみ
+        }
+        return;
+      }
+    }
+    await applyTagChanges(tagThread, {
+      remove: reviewTagId ? [reviewTagId] : [],
+    });
+    console.log(
+      `[${thread.id}] 利用者の最終状態に合わせて GROWI ページを ${
+        currentIsPublic ? "公開" : "非公開"
+      } にしました`,
+    );
+    return;
+  }
+
   try {
     if (isPublic) {
       await publishPage(minute.growiPageId);
@@ -497,12 +557,29 @@ const handlePublishChange = async (thread: ThreadChannel) => {
     return;
   }
 
-  await prisma.minute.update({
-    where: { id: minute.id },
-    data: { status: isPublic ? "published" : "unpublished" },
-  });
+  // DB 更新に失敗した場合は GROWI の変更をロールバックし、状態の不整合を防ぐ
+  try {
+    await prisma.minute.update({
+      where: { id: minute.id },
+      data: { status: isPublic ? "published" : "unpublished" },
+    });
+  } catch (error) {
+    console.error(`[${thread.id}] DB 更新に失敗しました:`, error);
+    try {
+      if (isPublic) {
+        await unpublishPage(minute.growiPageId);
+      } else {
+        await publishPage(minute.growiPageId);
+      }
+    } catch (rollbackError) {
+      console.error(
+        `[${thread.id}] GROWI ロールバックに失敗しました:`,
+        rollbackError,
+      );
+    }
+    return;
+  }
 
-  const tagThread = await fetchFreshThread(client, thread);
   await applyTagChanges(tagThread, {
     add: isPublic
       ? publicTagId
