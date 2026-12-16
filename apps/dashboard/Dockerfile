@@ -87,14 +87,13 @@ RUN chown node:node .next
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 # Copy production assets
-COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone/apps/dashboard ./
-COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/apps/dashboard/.next/static ./.next/static
-COPY --from=builder --chown=node:node /app/apps/dashboard/public ./public
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone/ ./
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/static ./apps/dashboard/.next/static
+COPY --from=builder --chown=node:node /app/apps/dashboard/public ./apps/dashboard/public
 
 # If you want to persist the fetch cache generated during the build so that
 # cached responses are available immediately on startup, uncomment this line:
-COPY --from=builder --chown=node:node /app/apps/dashboard/.next/cache ./.next/cache
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/cache ./apps/dashboard/.next/cache
 
 RUN chmod -R 777 /app/node_modules
 
@@ -105,4 +104,4 @@ USER node
 EXPOSE 3000
 
 # Start Next.js standalone server with pnpm
-CMD ["node", "./server.js"]
+CMD ["node", "./apps/dashboard/server.js"]
