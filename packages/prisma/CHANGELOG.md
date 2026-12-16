@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.4...prisma-v1.1.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* ばか ([5f1c4cf](https://github.com/UniPro-tech/BoardMembersSite/commit/5f1c4cf7718bceb4c161acaa41e5618ecca376aa))
+
 ## [1.1.4](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.3...prisma-v1.1.4) (2026-12-16)
 
 
