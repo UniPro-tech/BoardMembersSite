@@ -26,4 +26,4 @@ ENV NODE_ENV=production
 
 USER node
 
-CMD [ "sh", "-c", "pnpmx -F @board/prisma prisma migrate resolve --rolled-back '20260713070354_add_ja_election_index' && pnpm run db:migrate:deploy" ]
+CMD [ "sh", "-c", "pnpm -F @board/prisma prisma migrate resolve --rolled-back '20260713070354_add_ja_election_index' && pnpm run db:migrate:deploy" ]
