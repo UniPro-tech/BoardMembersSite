@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.0...dashboard-v1.11.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* update heading styles in ElectionSection and Home components ([f235a14](https://github.com/UniPro-tech/BoardMembersSite/commit/f235a14dfc4b497a47792c36297590f8de2b2e59))
+
 ## [1.11.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.10.0...dashboard-v1.11.0) (2026-12-16)
 
 
