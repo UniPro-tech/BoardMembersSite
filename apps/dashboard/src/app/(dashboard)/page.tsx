@@ -17,7 +17,7 @@ function ElectionSection({
   return (
     <Card className="mt-6 max-w-6xl w-full">
       <CardHeader>
-        <CardTitle className="text-h4 font-bold">{title}</CardTitle>
+        <CardTitle className="text-h4! font-bold">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">{description}</p>
       </CardHeader>
       <CardContent>
