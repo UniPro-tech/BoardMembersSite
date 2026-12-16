@@ -90,15 +90,12 @@ RUN chown node:node .next
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=node:node /app/apps/dashboard/.next/standalone ./
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/static ./.next/static
 
 # If you want to persist the fetch cache generated during the build so that
 # cached responses are available immediately on startup, uncomment this line:
-# COPY --from=builder --chown=node:node /app/apps/dashboard/.next/cache ./.next/cache
+COPY --from=builder --chown=node:node /app/apps/dashboard/.next/cache ./.next/cache
 
-# Copy the Prisma schema to migrate
-COPY --from=builder --chown=node:node /app/packages/prisma/prisma ./packages/prisma/prisma
-COPY --from=builder --chown=node:node /app/packages/prisma/prisma.config.ts ./packages/prisma/prisma.config.ts
-RUN pnpm --allow-build="prisma,esbuild,@prisma/engines" add prisma@7
 RUN chmod -R 777 /app/node_modules
 
 # Switch to non-root user for security best practices
@@ -108,4 +105,4 @@ USER node
 EXPOSE 3000
 
 # Start Next.js standalone server with pnpm
-CMD ["sh", "-c", "pnpm dlx prisma@7 migrate deploy --schema packages/prisma/prisma/schema.prisma && node server.js"]
+CMD ["node", "server.js"]
