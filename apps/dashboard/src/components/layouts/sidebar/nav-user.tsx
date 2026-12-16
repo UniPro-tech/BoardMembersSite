@@ -23,6 +23,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { authClient } from "@/libs/auth-client";
 
 export function NavUser({
   user,
@@ -102,14 +103,20 @@ export function NavUser({
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() =>
+                    (window.location.href = `https://unique.uniproject.jp/dashboard/profile`)
+                  }
+                >
                   <UserIcon />
                   アカウント
                   <ExternalLinkIcon />
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => authClient.signOut({ callbackURL: "/signin" })}
+              >
                 <LogOutIcon />
                 ログアウト
               </DropdownMenuItem>
