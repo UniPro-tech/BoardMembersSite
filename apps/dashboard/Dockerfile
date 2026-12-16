@@ -105,4 +105,4 @@ USER node
 EXPOSE 3000
 
 # Start Next.js standalone server with pnpm
-CMD ["node", "server.js"]
+CMD ["node", "./apps/dashboard/server.js"]
