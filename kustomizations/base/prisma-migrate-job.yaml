@@ -4,14 +4,13 @@ kind: Job
 metadata:
   name: boardmembers-prisma-migrate
   annotations:
-    argocd-image-updater.argoproj.io/image: board-prisma=registry.uniproject.jp/infra/board-prisma
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   template:
     metadata:
       labels:
         app: boardmembers-prisma-migrate
-      annotations:
-        argocd-image-updater.argoproj.io/image: board-prisma=registry.uniproject.jp/infra/board-prisma
     spec:
       restartPolicy: Never
       containers:

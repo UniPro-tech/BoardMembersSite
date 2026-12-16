@@ -7,7 +7,13 @@ spec:
   applicationRefs:
     - namePattern: "boardmembers-site"
       images:
-        - alias: "boardmembers"
+        - alias: "boardmembers-site"
           imageName: "registry.uniproject.jp/infra/board-dashboard:x.x.x"
+          commonUpdateSettings:
+            updateStrategy: "semver"
+    - namePattern: "boardmembers-site"
+      images:
+        - alias: "boardmembers-prisma"
+          imageName: "registry.uniproject.jp/infra/board-prisma:x.x.x"
           commonUpdateSettings:
             updateStrategy: "semver"
