@@ -168,6 +168,19 @@ const applyTagChanges = async (
 const sanitizePageName = (name: string): string =>
   name.replace(/[/\\#?%*:|"<>]/g, "-").trim();
 
+// GROWI ページパスを /年/月/スレッド名-idの一部 の形式で生成する（Asia/Tokyo 基準）
+const buildMinutePagePath = (threadName: string, threadId: string): string => {
+  const tokyoNow = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }),
+  );
+  const year = tokyoNow.getFullYear();
+  const month = String(tokyoNow.getMonth() + 1).padStart(2, "0");
+  const suffix = threadId.slice(-6);
+  return `${GROWI_MINUTE_PAGE_DIR}/${year}/${month}/${sanitizePageName(
+    threadName,
+  )}-${suffix}`;
+};
+
 // GROWI ページの URL（/{pageId} 形式）を生成する
 const growiPageUrl = (pageId: string) => `${GROWI_BASE_URL}/${pageId}`;
 
@@ -326,10 +339,9 @@ const handleSummarize = async (thread: ThreadChannel) => {
       return;
     }
 
-    // GROWI ページパス（既存ページを再利用し、同名の新規作成を避ける）
-    let pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}`;
+    // GROWI ページパス（/年/月/スレッド名-idの一部。スレッド固有なので既存ページを再利用し、同名の新規作成を避ける）
+    const pagePath = buildMinutePagePath(thread.name, thread.id);
     let pageId: string | null = null;
-    let isNewPage = false;
 
     try {
       const existingPage = await getPageByPath(pagePath);
@@ -346,19 +358,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
         }
         return;
       }
-      pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
-      try {
-        const existingPage = await getPageByPath(pagePath);
-        if (!existingPage?.page?._id) {
-          throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
-        }
-        pageId = existingPage.page._id; // 前回の失敗で残ったページを再利用（冪等な再開）
-      } catch (err2: unknown) {
-        const e = err2 as { status?: number; response?: { status?: number } };
-        if (e?.status !== 404 && e?.response?.status !== 404) {
-          throw e;
-        }
-      }
+      // 404 なら pageId は null のまま新規作成フローへ
     }
 
     // 既存ページが議事録 DB に登録済みかつ同一スレッドに属しているか確認
@@ -369,35 +369,10 @@ const handleSummarize = async (thread: ThreadChannel) => {
       });
       if (!existingMinute || existingMinute.discordThreadId !== thread.id) {
         pageId = null;
-        // 未登録または別スレッドに紐付いているページなので、サフィックス付きパスで既存ページを確認する
-        pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
-        try {
-          const existingPage = await getPageByPath(pagePath);
-          const suffixPageId = existingPage.page?._id;
-          if (suffixPageId) {
-            const suffixMinute = await prisma.minute.findFirst({
-              where: { growiPageId: suffixPageId },
-            });
-            if (!suffixMinute || suffixMinute.discordThreadId === thread.id) {
-              pageId = suffixPageId;
-            } else {
-              pageId = null;
-            }
-          }
-        } catch (error: unknown) {
-          const e = error as {
-            status?: number;
-            response?: { status?: number };
-          };
-          // 404 のみ pageId は null のまま新規作成フローへ。503 などの検索エラーや
-          // 所有者検索の失敗は無視せず処理を中断する。
-          if (e?.status !== 404 && e?.response?.status !== 404) {
-            throw error;
-          }
-        }
       }
     }
 
+    const isNewPage = pageId === null;
     if (pageId === null) {
       let result: { id: string; path: string };
       try {
@@ -406,7 +381,6 @@ const handleSummarize = async (thread: ThreadChannel) => {
           body: `# ${thread.name}\n\n出典: ${thread.url}\n\n${summary}`,
           grantUserGroupIds,
         });
-        isNewPage = true;
       } catch (error) {
         console.error(`[${thread.id}] GROWI への保存に失敗しました:`, error);
         if (generatingTagId) {
