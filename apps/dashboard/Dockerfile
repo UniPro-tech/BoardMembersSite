@@ -47,6 +47,7 @@ COPY apps/dashboard ./apps/dashboard
 # Copy workspace packages needed by dashboard
 COPY packages/prisma ./packages/prisma
 COPY packages/shared ./packages/shared
+COPY packages/growi ./packages/growi
 
 # Re-install to rebuild workspace symlinks (next, etc.)
 RUN pnpm install --no-frozen-lockfile
