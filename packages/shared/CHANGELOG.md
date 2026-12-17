@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.10](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.9...shared-v1.0.10) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @board/prisma bumped to 1.2.0
+
 ## [1.0.9](https://github.com/UniPro-tech/BoardMembersSite/compare/shared-v1.0.8...shared-v1.0.9) (2026-12-16)
 
 
