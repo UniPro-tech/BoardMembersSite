@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.13.0...dashboard-v1.14.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard:** exclude GROWI-deleted minutes and render markdown via remark ([7ce0fff](https://github.com/UniPro-tech/BoardMembersSite/commit/7ce0fffe47d29cf2622ad95c588ccf732a99a30d))
+
 ## [1.13.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.12.0...dashboard-v1.13.0) (2026-12-17)
 
 
