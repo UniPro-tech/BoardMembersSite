@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.2...bot-v1.1.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* increase OpenRouter timeout from 300 seconds to 900 seconds ([1f48346](https://github.com/UniPro-tech/BoardMembersSite/commit/1f48346f51e2fcb154f22dfe3aa0ad7570bc5a4f))
+
 ## [1.1.2](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.1...bot-v1.1.2) (2026-12-17)
 
 
