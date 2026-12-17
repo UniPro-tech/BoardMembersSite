@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.14.2...dashboard-v1.15.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard:** initialize GROWI client lazily to avoid build error ([ea9debc](https://github.com/UniPro-tech/BoardMembersSite/commit/ea9debc2477b8188e23b6168b2d94e95846e3f76))
+
 ## [1.14.2](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.14.1...dashboard-v1.14.2) (2026-12-17)
 
 
