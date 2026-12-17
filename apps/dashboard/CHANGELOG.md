@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.2](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.16.1...dashboard-v1.16.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **dashboard:** improve GROWI deleted-page detection in minutes list ([9897cfd](https://github.com/UniPro-tech/BoardMembersSite/commit/9897cfd22984c9d4192f961a4f01075e994051ab))
+
 ## [1.16.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.16.0...dashboard-v1.16.1) (2026-12-17)
 
 
