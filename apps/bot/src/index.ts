@@ -41,7 +41,7 @@ const GROWI_MINUTE_GRANT_GROUP_ID = getEnv("GROWI_MINUTE_GRANT_GROUP_ID");
 const openrouter = new OpenRouter({
   apiKey: OPENROUTER_API_KEY,
   serverURL: OPENROUTER_BASE_URL,
-  timeoutMs: 30_000,
+  timeoutMs: 300_000,
   retryConfig: { strategy: "none" },
 });
 
