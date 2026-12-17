@@ -257,7 +257,7 @@ ${threadName}
     throw new Error(`OpenRouter API エラー (${response.status}): ${text}`);
   }
 
-  const data = await response.json();
+  const data = (await response.json()) as OpenRouterChatResponse;
   const content = data.choices?.[0]?.message?.content ?? "";
   if (!content?.trim()) {
     throw new Error("OpenRouter から空の要約が返されました");
@@ -270,6 +270,14 @@ ${threadName}
  * タグ変更の直前に呼び出すことで、利用者の操作を上書きしないようにする。
  * fresh が false の場合は取得に失敗しており、古いタグ情報に基づいた更新を行わない。
  */
+type OpenRouterChatResponse = {
+  choices?: {
+    message?: {
+      content?: string;
+    };
+  }[];
+};
+
 type FreshThreadResult = { thread: ThreadChannel; fresh: boolean };
 
 const fetchFreshThread = async (
