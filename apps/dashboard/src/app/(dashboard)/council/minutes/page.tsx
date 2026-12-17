@@ -23,14 +23,23 @@ const statusVariant = {
 
 export const dynamic = "force-dynamic";
 
-// GROWI クライアント初期化（ページリクエストごとに実行）
-InitializeGrowiApiClient({
-  appName: "boardmembers",
-  baseURL: process.env.GROWI_BASE_URL ?? "",
-  token: process.env.GROWI_API_TOKEN ?? "",
-});
+// GROWI クライアント初期化（GROWI 連携が有効な場合のみ）。
+// next build 時など env が未設定の場合は初期化をスキップし、
+// 実行時に getPageById が失敗しても安全側（表示を維持）に倒す。
+let growiInitialized = false;
+const ensureGrowiInitialized = () => {
+  if (growiInitialized) return;
+  if (!process.env.GROWI_BASE_URL || !process.env.GROWI_API_TOKEN) return;
+  InitializeGrowiApiClient({
+    appName: "boardmembers",
+    baseURL: process.env.GROWI_BASE_URL,
+    token: process.env.GROWI_API_TOKEN,
+  });
+  growiInitialized = true;
+};
 
 export default async function CouncilMinutesPage() {
+  ensureGrowiInitialized();
   const minutes = await prisma.minute.findMany({
     where: { status: { in: ["published", "review"] } },
     orderBy: { createdAt: "desc" },
