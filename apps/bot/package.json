@@ -12,6 +12,7 @@
   "dependencies": {
     "@board/growi": "workspace:*",
     "@board/prisma": "workspace:*",
+    "@openrouter/sdk": "^1.5.239",
     "discord.js": "^14",
     "tsx": "^4.23.0"
   },

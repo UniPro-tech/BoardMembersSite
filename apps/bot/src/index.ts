@@ -8,6 +8,7 @@ import {
   unpublishPage,
 } from "@board/growi/client";
 import { type Minute, prisma } from "@board/prisma/client";
+import { OpenRouter } from "@openrouter/sdk";
 import {
   Client,
   Events,
@@ -35,6 +36,13 @@ const GROWI_ACCESS_TOKEN = getEnv("GROWI_ACCESS_TOKEN");
 const GROWI_MINUTE_PAGE_DIR =
   process.env.GROWI_MINUTE_PAGE_DIR ?? "/役員会/議事録";
 const GROWI_MINUTE_GRANT_GROUP_ID = getEnv("GROWI_MINUTE_GRANT_GROUP_ID");
+
+// ---------- OpenRouter クライアント ----------
+const openrouter = new OpenRouter({
+  apiKey: OPENROUTER_API_KEY,
+  serverURL: OPENROUTER_BASE_URL,
+  timeoutMs: 30_000,
+});
 
 // ---------- タグ名（フォーラムチャンネルのタグと一致させる） ----------
 const TAG_PENDING = "保留・審議中"; // 新規スレッド作成時に付与
@@ -240,26 +248,15 @@ ${threadName}
 ## アクションアイテム
 - ...`;
 
-  const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  const result = await openrouter.chat.send({
+    chatRequest: {
       model: OPENROUTER_MODEL,
       messages: [{ role: "user", content: prompt }],
-    }),
+    },
   });
 
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`OpenRouter API エラー (${response.status}): ${text}`);
-  }
-
-  const data = (await response.json()) as OpenRouterChatResponse;
-  const content = data.choices?.[0]?.message?.content ?? "";
-  if (!content?.trim()) {
+  const content = result.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
     throw new Error("OpenRouter から空の要約が返されました");
   }
   return content;
@@ -270,14 +267,6 @@ ${threadName}
  * タグ変更の直前に呼び出すことで、利用者の操作を上書きしないようにする。
  * fresh が false の場合は取得に失敗しており、古いタグ情報に基づいた更新を行わない。
  */
-type OpenRouterChatResponse = {
-  choices?: {
-    message?: {
-      content?: string;
-    };
-  }[];
-};
-
 type FreshThreadResult = { thread: ThreadChannel; fresh: boolean };
 
 const fetchFreshThread = async (
