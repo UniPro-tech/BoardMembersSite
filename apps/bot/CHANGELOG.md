@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.5](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.4...bot-v1.1.5) (2026-12-17)
+
+
+### Bug Fixes
+
+* add axios dependency and improve error handling in GROWI save function ([7c95138](https://github.com/UniPro-tech/BoardMembersSite/commit/7c95138764db34736eb9f4e09cd18c77eb8ea1c4))
+* param miss ([2e079dd](https://github.com/UniPro-tech/BoardMembersSite/commit/2e079dd6d7add1d6f8dff7a9ae8ef7299a06fcbd))
+
 ## [1.1.4](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.3...bot-v1.1.4) (2026-12-17)
 
 
