@@ -375,14 +375,15 @@ const handleSummarize = async (thread: ThreadChannel) => {
       }
     }
 
-    // 既存ページが別スレッドに属していないか確認（同名スレッドの誤紐付け防止）
+    // 既存ページが議事録 DB に登録済みかつ同一スレッドに属しているか確認
+    // （未登録の既存ページや別スレッド登録済みページを勝手に乗っ取らない）
     if (pageId !== null) {
       const existingMinute = await prisma.minute.findFirst({
         where: { growiPageId: pageId },
       });
-      if (existingMinute && existingMinute.discordThreadId !== thread.id) {
+      if (!existingMinute || existingMinute.discordThreadId !== thread.id) {
         pageId = null;
-        // 別スレッドに紐付いているページなので、サフィックス付きパスで既存ページを確認する
+        // 未登録または別スレッドに紐付いているページなので、サフィックス付きパスで既存ページを確認する
         pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
         try {
           const existingPage = await getPageByPath(pagePath);
