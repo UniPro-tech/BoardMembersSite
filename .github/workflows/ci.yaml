@@ -19,9 +19,13 @@ jobs:
           node-version: 20
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
+      - name: Install dependencies
+        run: pnpm install
       - name: Setup Biome
         uses: biomejs/setup-biome@4c91541eaada48f67d7dbd7833600ce162b68f51 # v2
         with:
           version: latest
       - name: Run Biome
         run: pnpm -r run lint
+      - name: Run TypeScript type check
+        run: pnpm -r run typecheck
