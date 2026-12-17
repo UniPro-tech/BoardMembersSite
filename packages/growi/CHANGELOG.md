@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.1.0...growi-v1.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* update GrantUserGroup type values for consistency ([70436ac](https://github.com/UniPro-tech/BoardMembersSite/commit/70436ac63d01c267af185a51ae01ceae81fcc13b))
+
 ## [1.1.0](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.3...growi-v1.1.0) (2026-12-17)
 
 
