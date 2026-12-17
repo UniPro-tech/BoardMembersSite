@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.14.0...dashboard-v1.14.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* growiの欠如 ([2c1d9bf](https://github.com/UniPro-tech/BoardMembersSite/commit/2c1d9bfe900efd96233ae038781ef81245313b0e))
+
 ## [1.14.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.13.0...dashboard-v1.14.0) (2026-12-17)
 
 
