@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.5...prisma-v1.2.0) (2026-12-17)
+
+
+### Features
+
+* add minutes discord bot and growi integration ([#79](https://github.com/UniPro-tech/BoardMembersSite/issues/79)) ([4dec6e3](https://github.com/UniPro-tech/BoardMembersSite/commit/4dec6e3728ece905296e7add01906c4bffef17cb))
+
 ## [1.1.5](https://github.com/UniPro-tech/BoardMembersSite/compare/prisma-v1.1.4...prisma-v1.1.5) (2026-12-16)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.3...growi-v1.1.0) (2026-12-17)
+
+
+### Features
+
+* add minutes discord bot and growi integration ([#79](https://github.com/UniPro-tech/BoardMembersSite/issues/79)) ([4dec6e3](https://github.com/UniPro-tech/BoardMembersSite/commit/4dec6e3728ece905296e7add01906c4bffef17cb))
+
 ## [1.0.3](https://github.com/UniPro-tech/BoardMembersSite/compare/growi-v1.0.2...growi-v1.0.3) (2026-12-16)
 
 

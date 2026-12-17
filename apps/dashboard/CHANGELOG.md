@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.12.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.4...dashboard-v1.12.0) (2026-12-17)
+
+
+### Features
+
+* add minutes discord bot and growi integration ([#79](https://github.com/UniPro-tech/BoardMembersSite/issues/79)) ([4dec6e3](https://github.com/UniPro-tech/BoardMembersSite/commit/4dec6e3728ece905296e7add01906c4bffef17cb))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @board/prisma bumped to 1.2.0
+    * @board/shared bumped to 1.0.10
+
 ## [1.11.4](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.3...dashboard-v1.11.4) (2026-12-16)
 
 

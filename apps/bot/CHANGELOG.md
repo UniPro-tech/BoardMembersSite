@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.0.0...bot-v1.1.0) (2026-12-17)
+
+
+### Features
+
+* add minutes discord bot and growi integration ([#79](https://github.com/UniPro-tech/BoardMembersSite/issues/79)) ([4dec6e3](https://github.com/UniPro-tech/BoardMembersSite/commit/4dec6e3728ece905296e7add01906c4bffef17cb))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @board/growi bumped to 1.1.0
+    * @board/prisma bumped to 1.2.0
+
 ## 1.0.0 (2026-12-14)
 
 
