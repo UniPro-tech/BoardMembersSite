@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.6...bot-v1.2.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard:** show review-status minutes in council minutes page ([939817c](https://github.com/UniPro-tech/BoardMembersSite/commit/939817c6da503ba53eb4dc77ecd26e2a614e0709))
+
+
+### Bug Fixes
+
+* judge publish state by wip only ([55ae6d8](https://github.com/UniPro-tech/BoardMembersSite/commit/55ae6d828b7027de8076cfbfa29fd0310534a77f))
+
 ## [1.1.6](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.5...bot-v1.1.6) (2026-12-17)
 
 
