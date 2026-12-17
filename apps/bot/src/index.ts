@@ -754,12 +754,8 @@ async function getPagePublishState(
 ): Promise<"public" | "non-public" | null> {
   try {
     const response = await getPageById(pageId);
-    const page = response.page as { wip?: boolean; status?: string } | null;
-    return page?.wip === true
-      ? "non-public"
-      : page?.status === "published"
-        ? "public"
-        : "non-public";
+    const page = response.page as { wip?: boolean } | null;
+    return page?.wip === true ? "non-public" : "public";
   } catch {
     return null;
   }
