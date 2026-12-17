@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.0...bot-v1.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* rename GROWI_API_TOKEN to GROWI_ACCESS_TOKEN in environment variables ([1453e99](https://github.com/UniPro-tech/BoardMembersSite/commit/1453e99c26ee1841254f719be580110d1b709d5e))
+
 ## [1.1.0](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.0.0...bot-v1.1.0) (2026-12-17)
 
 
