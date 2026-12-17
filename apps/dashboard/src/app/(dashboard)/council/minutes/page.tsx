@@ -50,8 +50,12 @@ export default async function CouncilMinutesPage() {
       if (!minute.growiPageId) return minute;
       try {
         const page = await getPageById(minute.growiPageId);
-        if (!page?.page?._id) {
-          // GROWI 側でページが存在しない（削除済み）→ 一覧から除外
+        // GROWI でページが削除済み（status: "deleted" または page が null） → 一覧から除外
+        if (
+          !page?.page ||
+          page.page._id == null ||
+          page.page.status === "deleted"
+        ) {
           return null;
         }
         return minute;
