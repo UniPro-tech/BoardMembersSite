@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.1](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.16.0...dashboard-v1.16.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **dashboard:** exclude GROWI deleted minutes and fix detail page params ([ef650d7](https://github.com/UniPro-tech/BoardMembersSite/commit/ef650d7a590eda38ad62efc3676b40090459cccb))
+* **dashboard:** handle undefined id on minute detail page ([b10d968](https://github.com/UniPro-tech/BoardMembersSite/commit/b10d9683f5e96a79d76db4aa12b676cca0207c66))
+
 ## [1.16.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.15.0...dashboard-v1.16.0) (2026-12-17)
 
 
