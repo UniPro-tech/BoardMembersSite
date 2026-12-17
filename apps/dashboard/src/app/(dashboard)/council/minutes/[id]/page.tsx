@@ -11,6 +11,9 @@ export default async function CouncilMinuteDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (!id) {
+    notFound();
+  }
   const minute = await prisma.minute.findUnique({
     where: { id },
   });
