@@ -30,7 +30,8 @@ const FORUM_CHANNEL_ID = getEnv("DISCORD_FORUM_CHANNEL_ID");
 const OPENROUTER_API_KEY = getEnv("OPENROUTER_API_KEY");
 const OPENROUTER_BASE_URL =
   process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
-const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
+const OPENROUTER_MODEL =
+  process.env.OPENROUTER_MODEL ?? "google/gemini-2.0-flash-001";
 const GROWI_BASE_URL = getEnv("GROWI_BASE_URL").replace(/\/$/, "");
 const GROWI_ACCESS_TOKEN = getEnv("GROWI_ACCESS_TOKEN");
 const GROWI_MINUTE_PAGE_DIR =
@@ -252,11 +253,11 @@ ${threadName}
 
   const stream = await openrouter.chat.send({
     chatRequest: {
-      model: "nvidia/nemotron-3.5-super-vl:free",
+      model: OPENROUTER_MODEL,
       messages: [
         {
           role: "user",
-          content: "How many r's are in the word 'strawberry'?",
+          content: prompt,
         },
       ],
       stream: true,
@@ -268,7 +269,6 @@ ${threadName}
     const content = chunk.choices[0]?.delta?.content;
     if (content) {
       response += content;
-      process.stdout.write(content);
     }
 
     // Usage information comes in the final chunk
