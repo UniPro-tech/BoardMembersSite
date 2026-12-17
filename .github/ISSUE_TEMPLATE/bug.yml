@@ -1,0 +1,70 @@
+---
+name: Bug report
+description: "バグ報告"
+labels: kind/bug
+#projects: ["UniPro-tech/24"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        フィードバックありがとうございます！
+        これは**バグ報告**のリクエストフォームです。
+        既存機能の改善および新規機能のリクエストについては、[Enhancement request (日本語)](https://github.com/UniPro-tech/BoardMembersSite/issues/new?template=enhance.yml)にてご連絡ください。
+  - type: markdown
+    attributes:
+      value: |
+        > [!CAUTION]
+        > **セキュリティに関する問題をここで報告しないでください！**
+        > セキュリティに関する問題については、[GitHub Security Advisory (英語)](https://github.com/UniPro-tech/BoardMembersSite/security/advisories/new)からご連絡ください。
+  - type: textarea
+    id: bug-summary
+    attributes:
+      label: バグの概要
+      description: バグの内容についてまとめてください。
+      placeholder: "例:「〇〇をクリックすると〇〇になる。」"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce-steps
+    attributes:
+      label: 再現方法
+      description: この問題を再現する方法を記載してください。
+      placeholder: |
+        例:
+        1. xxxページを開く
+        2. △△フォームから〇〇を送信する
+        3. □□が発生する
+    validations:
+      required: true
+  - type: checkboxes
+    id: component
+    attributes:
+      label: 発生しているコンポーネント
+      description: この問題が発生しているコンポーネントを選択してください。
+      options:
+        - label: Discord Bot
+          required: false
+        - label: Webダッシュボード
+          required: false
+  - type: checkboxes
+    id: browser
+    attributes:
+      label: ブラウザ
+      description: Webダッシュボードで発生している場合はブラウザを選択してください。
+      options:
+        - label: Chrome
+          required: false
+        - label: Firefox
+          required: false
+        - label: Safari
+        - label: Edge
+  - type: checkboxes
+    id: os
+    attributes:
+      label: OS
+      description: "Webダッシュボードで発生している場合はOSを選択してください"
+      options:
+        - label: macOS
+          required: false
+        - label: Windows
+        - label: Linux
