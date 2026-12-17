@@ -19,7 +19,7 @@ const growiRequestOptions = { appName: GROWI_APP_NAME };
 const MINUTE_PAGE_GRANT = 5;
 
 export type GrantUserGroup = {
-  type: "GROUP" | "USER";
+  type: "UserGroup" | "ExternalUserGroup";
   item: string;
 };
 

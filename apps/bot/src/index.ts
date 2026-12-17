@@ -81,7 +81,7 @@ InitializeGrowiApiClient({
 });
 
 const grantUserGroupIds: GrantUserGroup[] = [
-  { type: "GROUP", item: GROWI_MINUTE_GRANT_GROUP_ID },
+  { type: "UserGroup", item: GROWI_MINUTE_GRANT_GROUP_ID },
 ];
 
 const client = new Client({
