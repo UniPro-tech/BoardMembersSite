@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.15.0...dashboard-v1.16.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard:** add minute detail page and exclude GROWI-deleted minutes from list ([e390dd0](https://github.com/UniPro-tech/BoardMembersSite/commit/e390dd05aef077480d948fe8d0c0bae294eef9a7))
+
 ## [1.15.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.14.2...dashboard-v1.15.0) (2026-12-17)
 
 
