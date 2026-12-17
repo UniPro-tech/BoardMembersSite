@@ -19,6 +19,7 @@ COPY apps/dashboard/package.json ./apps/dashboard/package.json
 # Copy workspace packages needed by dashboard
 COPY packages/prisma ./packages/prisma
 COPY packages/shared ./packages/shared
+COPY packages/growi ./packages/growi
 
 # Install project dependencies with frozen lockfile for reproducible builds
 RUN pnpm install --no-frozen-lockfile
