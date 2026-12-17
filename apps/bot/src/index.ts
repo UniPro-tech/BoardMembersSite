@@ -42,6 +42,7 @@ const openrouter = new OpenRouter({
   apiKey: OPENROUTER_API_KEY,
   serverURL: OPENROUTER_BASE_URL,
   timeoutMs: 30_000,
+  retryConfig: { strategy: "none" },
 });
 
 // ---------- タグ名（フォーラムチャンネルのタグと一致させる） ----------
