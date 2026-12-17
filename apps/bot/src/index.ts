@@ -32,7 +32,7 @@ const OPENROUTER_BASE_URL =
   process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
 const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
 const GROWI_BASE_URL = getEnv("GROWI_BASE_URL").replace(/\/$/, "");
-const GROWI_API_TOKEN = getEnv("GROWI_API_TOKEN");
+const GROWI_ACCESS_TOKEN = getEnv("GROWI_ACCESS_TOKEN");
 const GROWI_MINUTE_PAGE_DIR =
   process.env.GROWI_MINUTE_PAGE_DIR ?? "/役員会/議事録";
 const GROWI_MINUTE_GRANT_GROUP_ID = getEnv("GROWI_MINUTE_GRANT_GROUP_ID");
@@ -75,7 +75,7 @@ const summarizingThreads = new Set<string>();
 InitializeGrowiApiClient({
   appName: "boardmembers",
   baseURL: GROWI_BASE_URL,
-  token: GROWI_API_TOKEN,
+  token: GROWI_ACCESS_TOKEN,
 });
 
 const grantUserGroupIds: GrantUserGroup[] = [

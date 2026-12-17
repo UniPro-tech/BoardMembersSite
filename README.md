@@ -63,7 +63,7 @@ OPENROUTER_API_KEY=         # OpenRouter API キー
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 OPENROUTER_MODEL=google/gemini-2.0-flash-001
 GROWI_BASE_URL=             # GROWI のベース URL
-GROWI_API_TOKEN=            # GROWI API トークン
+GROWI_ACCESS_TOKEN=            # GROWI API トークン
 GROWI_MINUTE_PAGE_DIR=/役員会/議事録  # 議事録保存先ディレクトリ
 GROWI_MINUTE_GRANT_GROUP_ID=  # 議事録ページに付与する GROWI グループ ID
 ```
@@ -97,7 +97,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 # インラインコメント（# から）を解析したクリーンな値を一時ファイルに書き出してから
 # Secret を生成します。引用符内の # は値の一部として保持します。
 # ボットに必要なキーのみを抽出し、ダッシュボード用の認証シークレット等を Pod に持ち込まない。
-grep -E '^(DISCORD_BOT_TOKEN|DISCORD_FORUM_CHANNEL_ID|OPENROUTER_API_KEY|OPENROUTER_BASE_URL|OPENROUTER_MODEL|GROWI_BASE_URL|GROWI_API_TOKEN|GROWI_MINUTE_PAGE_DIR|GROWI_MINUTE_GRANT_GROUP_ID|DATABASE_URL)=' .env | \
+grep -E '^(DISCORD_BOT_TOKEN|DISCORD_FORUM_CHANNEL_ID|OPENROUTER_API_KEY|OPENROUTER_BASE_URL|OPENROUTER_MODEL|GROWI_BASE_URL|GROWI_ACCESS_TOKEN|GROWI_MINUTE_PAGE_DIR|GROWI_MINUTE_GRANT_GROUP_ID|DATABASE_URL)=' .env | \
   sed -E 's/^[[:space:]]*//; s/[[:space:]]*$//' | \
   grep -v '^$' | \
   awk -F= '{
