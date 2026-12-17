@@ -235,7 +235,7 @@ ${threadName}
 # 会話ログ
 ${transcript}
 
-以下の形式でマークダウンを出力してください。見出しは必ず含め、余計な前置きは不要です。
+以下の形式でマークダウンを出力してください。見出しは必ず含め、余計な前置きや思考過程の出力は不要です。
 また、決定事項には賛成者・反対者・棄権者の記載をしてください。
 
 ## 会議名
@@ -250,14 +250,37 @@ ${threadName}
 ## アクションアイテム
 - ...`;
 
-  const result = await openrouter.chat.send({
+  const stream = await openrouter.chat.send({
     chatRequest: {
-      model: OPENROUTER_MODEL,
-      messages: [{ role: "user", content: prompt }],
+      model: "nvidia/nemotron-3.5-super-vl:free",
+      messages: [
+        {
+          role: "user",
+          content: "How many r's are in the word 'strawberry'?",
+        },
+      ],
+      stream: true,
     },
   });
 
-  const content = result.choices?.[0]?.message?.content;
+  let response = "";
+  for await (const chunk of stream) {
+    const content = chunk.choices[0]?.delta?.content;
+    if (content) {
+      response += content;
+      process.stdout.write(content);
+    }
+
+    // Usage information comes in the final chunk
+    if (chunk.usage) {
+      console.log(
+        "\nReasoning tokens:",
+        chunk.usage.completionTokensDetails?.reasoningTokens,
+      );
+    }
+  }
+
+  const content = response;
   if (typeof content !== "string" || !content.trim()) {
     throw new Error("OpenRouter から空の要約が返されました");
   }
