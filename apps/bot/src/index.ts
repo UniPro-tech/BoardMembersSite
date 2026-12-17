@@ -32,7 +32,7 @@ const OPENROUTER_BASE_URL =
   process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
 const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
 const GROWI_BASE_URL = getEnv("GROWI_BASE_URL").replace(/\/$/, "");
-const GROWI_ACCESS_TOKEN = getEnv("GROWI_ACCESS_TOKEN");
+const GROWI_API_TOKEN = getEnv("GROWI_API_TOKEN");
 const GROWI_MINUTE_PAGE_DIR =
   process.env.GROWI_MINUTE_PAGE_DIR ?? "/役員会/議事録";
 const GROWI_MINUTE_GRANT_GROUP_ID = getEnv("GROWI_MINUTE_GRANT_GROUP_ID");
@@ -72,9 +72,9 @@ const summarizingThreads = new Set<string>();
 
 // ---------- GROWI クライアント初期化 ----------
 InitializeGrowiApiClient({
-  appName: "boardmembers-log",
+  appName: "boardmembers",
   baseURL: GROWI_BASE_URL,
-  token: GROWI_ACCESS_TOKEN,
+  token: GROWI_API_TOKEN,
 });
 
 const grantUserGroupIds: GrantUserGroup[] = [
@@ -751,7 +751,12 @@ async function getPagePublishState(
 ): Promise<"public" | "non-public" | null> {
   try {
     const response = await getPageById(pageId);
-    return response.page?.status === "published" ? "public" : "non-public";
+    const page = response.page as { wip?: boolean; status?: string } | null;
+    return page?.wip === true
+      ? "non-public"
+      : page?.status === "published"
+        ? "public"
+        : "non-public";
   } catch {
     return null;
   }
