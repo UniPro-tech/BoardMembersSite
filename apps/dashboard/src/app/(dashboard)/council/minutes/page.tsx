@@ -1,4 +1,7 @@
+import { getPageById, InitializeGrowiApiClient } from "@board/growi/client";
 import { prisma } from "@board/prisma/client";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -20,11 +23,43 @@ const statusVariant = {
 
 export const dynamic = "force-dynamic";
 
+// GROWI クライアント初期化（ページリクエストごとに実行）
+InitializeGrowiApiClient({
+  appName: "boardmembers",
+  baseURL: process.env.GROWI_BASE_URL ?? "",
+  token: process.env.GROWI_API_TOKEN ?? "",
+});
+
 export default async function CouncilMinutesPage() {
   const minutes = await prisma.minute.findMany({
     where: { status: { in: ["published", "review"] } },
     orderBy: { createdAt: "desc" },
   });
+
+  // GROWI で完全削除されたページを一覧から除外する
+  const validMinutes = await Promise.all(
+    minutes.map(async (minute) => {
+      if (!minute.growiPageId) return minute;
+      try {
+        await getPageById(minute.growiPageId);
+        return minute;
+      } catch (error: unknown) {
+        const err = error as {
+          status?: number;
+          response?: { status?: number };
+        };
+        // 404 = GROWI 側でページが削除済み → 一覧から除外
+        if (err?.status === 404 || err?.response?.status === 404) {
+          return null;
+        }
+        // その他のエラー（ネットワーク等）は安全側に倒して表示する
+        return minute;
+      }
+    }),
+  );
+  const filteredMinutes = validMinutes.filter(
+    (m): m is NonNullable<typeof m> => m !== null,
+  );
 
   return (
     <main className="flex flex-col gap-4 p-6">
@@ -34,13 +69,13 @@ export default async function CouncilMinutesPage() {
           Discord ボットで収集・要約した役員会議事録です。
         </p>
       </div>
-      {minutes.length === 0 ? (
+      {filteredMinutes.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           議事録はまだありません。
         </p>
       ) : (
         <div className="space-y-3">
-          {minutes.map((minute) => (
+          {filteredMinutes.map((minute) => (
             <Card key={minute.id}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-semibold">
@@ -56,9 +91,11 @@ export default async function CouncilMinutesPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {minute.content ? (
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {minute.content.slice(0, 200)}…
-                  </p>
+                  <div className="text-sm text-muted-foreground line-clamp-2 overflow-hidden">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {minute.content}
+                    </ReactMarkdown>
+                  </div>
                 ) : null}
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
                   {minute.growiPageUrl && (
