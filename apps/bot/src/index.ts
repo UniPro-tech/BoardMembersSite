@@ -1,12 +1,13 @@
 import {
   createMinutePage,
+  type GrantUserGroup,
   getPageById,
   getPageByPath,
   InitializeGrowiApiClient,
   publishPage,
   unpublishPage,
 } from "@board/growi/client";
-import { prisma } from "@board/prisma/client";
+import { type Minute, prisma } from "@board/prisma/client";
 import {
   Client,
   Events,
@@ -28,10 +29,9 @@ const FORUM_CHANNEL_ID = getEnv("DISCORD_FORUM_CHANNEL_ID");
 const OPENROUTER_API_KEY = getEnv("OPENROUTER_API_KEY");
 const OPENROUTER_BASE_URL =
   process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
-const OPENROUTER_MODEL =
-  process.env.OPENROUTER_MODEL ?? "google/gemini-2.0-flash-001";
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
 const GROWI_BASE_URL = getEnv("GROWI_BASE_URL").replace(/\/$/, "");
-const GROWI_API_TOKEN = getEnv("GROWI_API_TOKEN");
+const GROWI_ACCESS_TOKEN = getEnv("GROWI_ACCESS_TOKEN");
 const GROWI_MINUTE_PAGE_DIR =
   process.env.GROWI_MINUTE_PAGE_DIR ?? "/役員会/議事録";
 const GROWI_MINUTE_GRANT_GROUP_ID = getEnv("GROWI_MINUTE_GRANT_GROUP_ID");
@@ -64,12 +64,12 @@ const summarizingThreads = new Set<string>();
 
 // ---------- GROWI クライアント初期化 ----------
 InitializeGrowiApiClient({
-  appName: "boardmembers",
+  appName: "boardmembers-log",
   baseURL: GROWI_BASE_URL,
-  token: GROWI_API_TOKEN,
+  token: GROWI_ACCESS_TOKEN,
 });
 
-const grantUserGroupIds = [
+const grantUserGroupIds: GrantUserGroup[] = [
   { type: "GROUP", item: GROWI_MINUTE_GRANT_GROUP_ID },
 ];
 
@@ -178,43 +178,36 @@ const growiPageUrl = (pageId: string) => `${GROWI_BASE_URL}/${pageId}`;
 const fetchThreadTranscript = async (
   thread: ThreadChannel,
 ): Promise<string> => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30_000);
+  const messages = await thread.messages.fetch({
+    limit: 100,
+  });
+  const sorted = [...messages.values()].sort(
+    (a, b) => a.createdTimestamp - b.createdTimestamp,
+  );
+
+  // スターターメッセージは message_count に含まれないため、
+  // 件数に関係なく別途取得して先頭に含める
   try {
-    const messages = await thread.messages.fetch({
-      limit: 100,
-      signal: controller.signal,
-    });
-    const sorted = [...messages.values()].sort(
-      (a, b) => a.createdTimestamp - b.createdTimestamp,
-    );
-
-    // スターターメッセージは message_count に含まれないため、
-    // 件数に関係なく別途取得して先頭に含める
-    try {
-      const starter = await thread.fetchStarterMessage();
-      if (starter && !sorted.some((message) => message.id === starter.id)) {
-        sorted.unshift(starter);
-      }
-    } catch (error) {
-      console.error(
-        `[${thread.id}] スターターメッセージの取得に失敗しました:`,
-        error,
-      );
+    const starter = await thread.fetchStarterMessage();
+    if (starter && !sorted.some((message) => message.id === starter.id)) {
+      sorted.unshift(starter);
     }
-
-    return sorted
-      .map((message) => {
-        const author = message.author ?? message.member?.user;
-        const name = author
-          ? (message.member?.nickname ?? author.username)
-          : "不明";
-        return `${name}: ${message.content ?? "(本文なし)"}`;
-      })
-      .join("\n");
-  } finally {
-    clearTimeout(timeoutId);
+  } catch (error) {
+    console.error(
+      `[${thread.id}] スターターメッセージの取得に失敗しました:`,
+      error,
+    );
   }
+
+  return sorted
+    .map((message) => {
+      const author = message.author ?? message.member?.user;
+      const name = author
+        ? (message.member?.nickname ?? author.username)
+        : "不明";
+      return `${name}: ${message.content ?? "(本文なし)"}`;
+    })
+    .join("\n");
 };
 
 /**
@@ -326,7 +319,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
           (id): id is string => id !== undefined,
         ),
       };
-      if (existing.status === "review" && reviewTagId) {
+      if (existing?.status === "review" && reviewTagId) {
         changes.add = [reviewTagId];
       }
       await applyTagChanges(thread, changes);
@@ -355,10 +348,10 @@ const handleSummarize = async (thread: ThreadChannel) => {
 
     try {
       const existingPage = await getPageByPath(pagePath);
-      if (!existingPage?.page?.id) {
+      if (!existingPage?.page?._id) {
         throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
       }
-      pageId = existingPage.page.id;
+      pageId = existingPage.page._id;
     } catch (error: unknown) {
       const err = error as { status?: number; response?: { status?: number } };
       if (err?.status !== 404 && err?.response?.status !== 404) {
@@ -371,10 +364,10 @@ const handleSummarize = async (thread: ThreadChannel) => {
       pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
       try {
         const existingPage = await getPageByPath(pagePath);
-        if (!existingPage?.page?.id) {
+        if (!existingPage?.page?._id) {
           throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
         }
-        pageId = existingPage.page.id; // 前回の失敗で残ったページを再利用（冪等な再開）
+        pageId = existingPage.page._id; // 前回の失敗で残ったページを再利用（冪等な再開）
       } catch (err2: unknown) {
         const e = err2 as { status?: number; response?: { status?: number } };
         if (e?.status !== 404 && e?.response?.status !== 404) {
@@ -394,7 +387,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
         pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
         try {
           const existingPage = await getPageByPath(pagePath);
-          const suffixPageId = existingPage.page.id;
+          const suffixPageId = existingPage.page?._id;
           if (suffixPageId) {
             const suffixMinute = await prisma.minute.findFirst({
               where: { growiPageId: suffixPageId },
@@ -761,7 +754,7 @@ async function getPagePublishState(
 ): Promise<"public" | "non-public" | null> {
   try {
     const response = await getPageById(pageId);
-    return response.page.isPublish ? "public" : "non-public";
+    return response.page?.status === "published" ? "public" : "non-public";
   } catch {
     return null;
   }
@@ -779,10 +772,12 @@ async function rollbackAndRestoreReviewTag(
   reviewTagId: string | undefined,
 ): Promise<void> {
   // GROWI ページを書き込み前の状態に戻す（状態を取得できていなければ変更できないためスキップ）
+  const pageId = minute.growiPageId;
+  if (!pageId) return;
   if (prePublishState === "public") {
-    await publishPage(minute.growiPageId);
+    await publishPage(pageId);
   } else if (prePublishState === "non-public") {
-    await unpublishPage(minute.growiPageId);
+    await unpublishPage(pageId);
   }
 
   // DB の状態をレビュー中に戻し、GROWI/DB との整合性を保つ
