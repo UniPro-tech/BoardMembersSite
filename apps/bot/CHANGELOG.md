@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.3...bot-v1.1.4) (2026-12-17)
+
+
+### Bug Fixes
+
+* refine markdown output instructions and update OpenRouter chat handling ([fbc91c9](https://github.com/UniPro-tech/BoardMembersSite/commit/fbc91c946ecafc26e9ae2847d674ca08e6ad9e33))
+
 ## [1.1.3](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.2...bot-v1.1.3) (2026-12-17)
 
 
