@@ -1,7 +1,6 @@
 import { getPageById, InitializeGrowiApiClient } from "@board/growi/client";
 import { prisma } from "@board/prisma/client";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -50,15 +49,20 @@ export default async function CouncilMinutesPage() {
     minutes.map(async (minute) => {
       if (!minute.growiPageId) return minute;
       try {
-        await getPageById(minute.growiPageId);
+        const page = await getPageById(minute.growiPageId);
+        if (!page?.page?._id) {
+          // GROWI 側でページが存在しない（削除済み）→ 一覧から除外
+          return null;
+        }
         return minute;
       } catch (error: unknown) {
         const err = error as {
           status?: number;
           response?: { status?: number };
         };
-        // 404 = GROWI 側でページが削除済み → 一覧から除外
-        if (err?.status === 404 || err?.response?.status === 404) {
+        // 404 / 410 = GROWI 側でページが削除済み → 一覧から除外
+        const status = err?.status ?? err?.response?.status;
+        if (status === 404 || status === 410) {
           return null;
         }
         // その他のエラー（ネットワーク等）は安全側に倒して表示する
@@ -87,9 +91,14 @@ export default async function CouncilMinutesPage() {
           {filteredMinutes.map((minute) => (
             <Card key={minute.id}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-semibold">
-                  {minute.title}
-                </CardTitle>
+                <Link
+                  href={`/council/minutes/${minute.id}`}
+                  className="flex items-center gap-2"
+                >
+                  <CardTitle className="text-sm font-semibold">
+                    {minute.title}
+                  </CardTitle>
+                </Link>
                 <Badge
                   variant={
                     statusVariant[minute.status as keyof typeof statusVariant]
@@ -100,23 +109,11 @@ export default async function CouncilMinutesPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {minute.content ? (
-                  <div className="text-sm text-muted-foreground line-clamp-2 overflow-hidden">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {minute.content}
-                    </ReactMarkdown>
-                  </div>
+                  <p className="text-sm text-muted-foreground line-clamp-2 overflow-hidden">
+                    {minute.content.slice(0, 200)}…
+                  </p>
                 ) : null}
                 <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                  {minute.growiPageUrl && (
-                    <a
-                      href={minute.growiPageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline"
-                    >
-                      GROWI で読む
-                    </a>
-                  )}
                   {minute.discordThreadUrl && (
                     <a
                       href={minute.discordThreadUrl}
