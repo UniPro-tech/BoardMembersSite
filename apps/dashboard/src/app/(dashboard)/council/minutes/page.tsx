@@ -63,13 +63,21 @@ export default async function CouncilMinutesPage() {
         const err = error as {
           status?: number;
           response?: { status?: number };
+          data?: { status?: number };
         };
         // 404 / 410 = GROWI 側でページが削除済み → 一覧から除外
-        const status = err?.status ?? err?.response?.status;
+        const status =
+          err?.status ?? err?.response?.status ?? err?.data?.status;
         if (status === 404 || status === 410) {
           return null;
         }
-        // その他のエラー（ネットワーク等）は安全側に倒して表示する
+        // GROWI クライアント未初期化（env未設定）やネットワークエラー等は
+        // 判定不能のため、安全側に倒して表示する（ログ出力で監視）
+        console.error(
+          `[minutes] GROWI ページ確認に失敗（表示を維持）: growiPageId=${
+            minute.growiPageId
+          }, error=${String(error)}`,
+        );
         return minute;
       }
     }),
