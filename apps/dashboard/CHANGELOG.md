@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.12.0...dashboard-v1.13.0) (2026-12-17)
+
+
+### Features
+
+* **dashboard:** show review-status minutes in council minutes page ([939817c](https://github.com/UniPro-tech/BoardMembersSite/commit/939817c6da503ba53eb4dc77ecd26e2a614e0709))
+
 ## [1.12.0](https://github.com/UniPro-tech/BoardMembersSite/compare/dashboard-v1.11.4...dashboard-v1.12.0) (2026-12-17)
 
 
