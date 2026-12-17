@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.6](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.5...bot-v1.1.6) (2026-12-17)
+
+
+### Bug Fixes
+
+* update GrantUserGroup type values for consistency ([70436ac](https://github.com/UniPro-tech/BoardMembersSite/commit/70436ac63d01c267af185a51ae01ceae81fcc13b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @board/growi bumped to 1.1.1
+
 ## [1.1.5](https://github.com/UniPro-tech/BoardMembersSite/compare/bot-v1.1.4...bot-v1.1.5) (2026-12-17)
 
 
