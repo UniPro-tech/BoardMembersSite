@@ -9,6 +9,7 @@ import {
 } from "@board/growi/client";
 import { type Minute, prisma } from "@board/prisma/client";
 import { OpenRouter } from "@openrouter/sdk";
+import axios from "axios";
 import {
   Client,
   Events,
@@ -445,7 +446,13 @@ const handleSummarize = async (thread: ThreadChannel) => {
         });
         isNewPage = true;
       } catch (error) {
-        console.error(`[${thread.id}] GROWI への保存に失敗しました:`, error);
+        if (axios.isAxiosError(error)) {
+          console.error(
+            `[${thread.id}] GROWI への保存に失敗しました:`,
+            error.request.data.error,
+          );
+        } else
+          console.error(`[${thread.id}] GROWI への保存に失敗しました:`, error);
         if (generatingTagId) {
           await applyTagChanges(thread, { remove: [generatingTagId] });
         }
