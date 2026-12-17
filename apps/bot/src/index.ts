@@ -1,12 +1,14 @@
 import {
   createMinutePage,
+  type GrantUserGroup,
   getPageById,
   getPageByPath,
   InitializeGrowiApiClient,
   publishPage,
   unpublishPage,
 } from "@board/growi/client";
-import { prisma } from "@board/prisma/client";
+import { type Minute, prisma } from "@board/prisma/client";
+import { OpenRouter } from "@openrouter/sdk";
 import {
   Client,
   Events,
@@ -28,13 +30,20 @@ const FORUM_CHANNEL_ID = getEnv("DISCORD_FORUM_CHANNEL_ID");
 const OPENROUTER_API_KEY = getEnv("OPENROUTER_API_KEY");
 const OPENROUTER_BASE_URL =
   process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
-const OPENROUTER_MODEL =
-  process.env.OPENROUTER_MODEL ?? "google/gemini-2.0-flash-001";
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/free";
 const GROWI_BASE_URL = getEnv("GROWI_BASE_URL").replace(/\/$/, "");
 const GROWI_API_TOKEN = getEnv("GROWI_API_TOKEN");
 const GROWI_MINUTE_PAGE_DIR =
   process.env.GROWI_MINUTE_PAGE_DIR ?? "/役員会/議事録";
 const GROWI_MINUTE_GRANT_GROUP_ID = getEnv("GROWI_MINUTE_GRANT_GROUP_ID");
+
+// ---------- OpenRouter クライアント ----------
+const openrouter = new OpenRouter({
+  apiKey: OPENROUTER_API_KEY,
+  serverURL: OPENROUTER_BASE_URL,
+  timeoutMs: 30_000,
+  retryConfig: { strategy: "none" },
+});
 
 // ---------- タグ名（フォーラムチャンネルのタグと一致させる） ----------
 const TAG_PENDING = "保留・審議中"; // 新規スレッド作成時に付与
@@ -69,7 +78,7 @@ InitializeGrowiApiClient({
   token: GROWI_API_TOKEN,
 });
 
-const grantUserGroupIds = [
+const grantUserGroupIds: GrantUserGroup[] = [
   { type: "GROUP", item: GROWI_MINUTE_GRANT_GROUP_ID },
 ];
 
@@ -178,43 +187,36 @@ const growiPageUrl = (pageId: string) => `${GROWI_BASE_URL}/${pageId}`;
 const fetchThreadTranscript = async (
   thread: ThreadChannel,
 ): Promise<string> => {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30_000);
+  const messages = await thread.messages.fetch({
+    limit: 100,
+  });
+  const sorted = [...messages.values()].sort(
+    (a, b) => a.createdTimestamp - b.createdTimestamp,
+  );
+
+  // スターターメッセージは message_count に含まれないため、
+  // 件数に関係なく別途取得して先頭に含める
   try {
-    const messages = await thread.messages.fetch({
-      limit: 100,
-      signal: controller.signal,
-    });
-    const sorted = [...messages.values()].sort(
-      (a, b) => a.createdTimestamp - b.createdTimestamp,
-    );
-
-    // スターターメッセージは message_count に含まれないため、
-    // 件数に関係なく別途取得して先頭に含める
-    try {
-      const starter = await thread.fetchStarterMessage();
-      if (starter && !sorted.some((message) => message.id === starter.id)) {
-        sorted.unshift(starter);
-      }
-    } catch (error) {
-      console.error(
-        `[${thread.id}] スターターメッセージの取得に失敗しました:`,
-        error,
-      );
+    const starter = await thread.fetchStarterMessage();
+    if (starter && !sorted.some((message) => message.id === starter.id)) {
+      sorted.unshift(starter);
     }
-
-    return sorted
-      .map((message) => {
-        const author = message.author ?? message.member?.user;
-        const name = author
-          ? (message.member?.nickname ?? author.username)
-          : "不明";
-        return `${name}: ${message.content ?? "(本文なし)"}`;
-      })
-      .join("\n");
-  } finally {
-    clearTimeout(timeoutId);
+  } catch (error) {
+    console.error(
+      `[${thread.id}] スターターメッセージの取得に失敗しました:`,
+      error,
+    );
   }
+
+  return sorted
+    .map((message) => {
+      const author = message.author ?? message.member?.user;
+      const name = author
+        ? (message.member?.nickname ?? author.username)
+        : "不明";
+      return `${name}: ${message.content ?? "(本文なし)"}`;
+    })
+    .join("\n");
 };
 
 /**
@@ -234,6 +236,7 @@ ${threadName}
 ${transcript}
 
 以下の形式でマークダウンを出力してください。見出しは必ず含め、余計な前置きは不要です。
+また、決定事項には賛成者・反対者・棄権者の記載をしてください。
 
 ## 会議名
 ${threadName}
@@ -247,26 +250,15 @@ ${threadName}
 ## アクションアイテム
 - ...`;
 
-  const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  const result = await openrouter.chat.send({
+    chatRequest: {
       model: OPENROUTER_MODEL,
       messages: [{ role: "user", content: prompt }],
-    }),
+    },
   });
 
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`OpenRouter API エラー (${response.status}): ${text}`);
-  }
-
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content ?? "";
-  if (!content?.trim()) {
+  const content = result.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) {
     throw new Error("OpenRouter から空の要約が返されました");
   }
   return content;
@@ -326,7 +318,7 @@ const handleSummarize = async (thread: ThreadChannel) => {
           (id): id is string => id !== undefined,
         ),
       };
-      if (existing.status === "review" && reviewTagId) {
+      if (existing?.status === "review" && reviewTagId) {
         changes.add = [reviewTagId];
       }
       await applyTagChanges(thread, changes);
@@ -355,10 +347,10 @@ const handleSummarize = async (thread: ThreadChannel) => {
 
     try {
       const existingPage = await getPageByPath(pagePath);
-      if (!existingPage?.page?.id) {
+      if (!existingPage?.page?._id) {
         throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
       }
-      pageId = existingPage.page.id;
+      pageId = existingPage.page._id;
     } catch (error: unknown) {
       const err = error as { status?: number; response?: { status?: number } };
       if (err?.status !== 404 && err?.response?.status !== 404) {
@@ -371,10 +363,10 @@ const handleSummarize = async (thread: ThreadChannel) => {
       pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
       try {
         const existingPage = await getPageByPath(pagePath);
-        if (!existingPage?.page?.id) {
+        if (!existingPage?.page?._id) {
           throw new Error(`GROWI ページ応答が無効です: ${pagePath}`);
         }
-        pageId = existingPage.page.id; // 前回の失敗で残ったページを再利用（冪等な再開）
+        pageId = existingPage.page._id; // 前回の失敗で残ったページを再利用（冪等な再開）
       } catch (err2: unknown) {
         const e = err2 as { status?: number; response?: { status?: number } };
         if (e?.status !== 404 && e?.response?.status !== 404) {
@@ -383,18 +375,19 @@ const handleSummarize = async (thread: ThreadChannel) => {
       }
     }
 
-    // 既存ページが別スレッドに属していないか確認（同名スレッドの誤紐付け防止）
+    // 既存ページが議事録 DB に登録済みかつ同一スレッドに属しているか確認
+    // （未登録の既存ページや別スレッド登録済みページを勝手に乗っ取らない）
     if (pageId !== null) {
       const existingMinute = await prisma.minute.findFirst({
         where: { growiPageId: pageId },
       });
-      if (existingMinute && existingMinute.discordThreadId !== thread.id) {
+      if (!existingMinute || existingMinute.discordThreadId !== thread.id) {
         pageId = null;
-        // 別スレッドに紐付いているページなので、サフィックス付きパスで既存ページを確認する
+        // 未登録または別スレッドに紐付いているページなので、サフィックス付きパスで既存ページを確認する
         pagePath = `${GROWI_MINUTE_PAGE_DIR}/${sanitizePageName(thread.name)}-${thread.id.slice(-6)}`;
         try {
           const existingPage = await getPageByPath(pagePath);
-          const suffixPageId = existingPage.page.id;
+          const suffixPageId = existingPage.page?._id;
           if (suffixPageId) {
             const suffixMinute = await prisma.minute.findFirst({
               where: { growiPageId: suffixPageId },
@@ -761,7 +754,12 @@ async function getPagePublishState(
 ): Promise<"public" | "non-public" | null> {
   try {
     const response = await getPageById(pageId);
-    return response.page.isPublish ? "public" : "non-public";
+    const page = response.page as { wip?: boolean; status?: string } | null;
+    return page?.wip === true
+      ? "non-public"
+      : page?.status === "published"
+        ? "public"
+        : "non-public";
   } catch {
     return null;
   }
@@ -779,10 +777,12 @@ async function rollbackAndRestoreReviewTag(
   reviewTagId: string | undefined,
 ): Promise<void> {
   // GROWI ページを書き込み前の状態に戻す（状態を取得できていなければ変更できないためスキップ）
+  const pageId = minute.growiPageId;
+  if (!pageId) return;
   if (prePublishState === "public") {
-    await publishPage(minute.growiPageId);
+    await publishPage(pageId);
   } else if (prePublishState === "non-public") {
-    await unpublishPage(minute.growiPageId);
+    await unpublishPage(pageId);
   }
 
   // DB の状態をレビュー中に戻し、GROWI/DB との整合性を保つ

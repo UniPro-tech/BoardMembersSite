@@ -53,11 +53,11 @@ export const createMinutePage = async (
   );
 
   const page = response.page;
-  if (!page) {
+  if (!page?._id || !page?.path) {
     throw new Error("GROWI への議事録ページ作成に失敗しました");
   }
 
-  return { id: page.id, path: page.path };
+  return { id: page._id, path: page.path };
 };
 
 /**

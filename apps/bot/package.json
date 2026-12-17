@@ -6,16 +6,19 @@
     "start": "tsx src/index.ts",
     "lint": "biome check .",
     "lint:fix": "biome check . --write",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@board/growi": "workspace:*",
     "@board/prisma": "workspace:*",
+    "@openrouter/sdk": "^1.5.239",
     "discord.js": "^14",
     "tsx": "^4.23.0"
   },
   "devDependencies": {
-    "dotenv-cli": "^11.1.0"
+    "dotenv-cli": "^11.1.0",
+    "typescript": "^5"
   },
   "version": "1.0.0"
 }
