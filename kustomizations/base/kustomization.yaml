@@ -10,3 +10,4 @@ resources:
   - secret.yaml
   - db-pv.yaml
   - prisma-migrate-job.yaml
+  - bot-deploy.yaml

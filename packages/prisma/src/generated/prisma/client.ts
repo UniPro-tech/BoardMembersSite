@@ -76,3 +76,8 @@ export type Candidate = Prisma.CandidateModel
  * 
  */
 export type Vote = Prisma.VoteModel
+/**
+ * Model Minute
+ * 
+ */
+export type Minute = Prisma.MinuteModel

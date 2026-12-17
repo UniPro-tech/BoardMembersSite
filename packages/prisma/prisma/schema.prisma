@@ -138,3 +138,19 @@ model Vote {
   @@unique([userId, electionId])
   @@map("vote")
 }
+
+model Minute {
+  id              String   @id @default(uuid()) @db.Uuid
+  title           String
+  content         String?
+  discordThreadId String   @unique
+  discordThreadUrl String?
+  growiPageId     String?
+  growiPageUrl    String?
+  status          String   @default("draft") // draft | generating | review | published | unpublished
+  tags            String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("minute")
+}

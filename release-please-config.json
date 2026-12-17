@@ -15,7 +15,13 @@
     "apps/bot": {
       "release-type": "node",
       "package-name": "bot",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "/kustomizations/base/bot-deploy.yaml"
+        }
+      ]
     },
     "packages/prisma": {
       "release-type": "node",
