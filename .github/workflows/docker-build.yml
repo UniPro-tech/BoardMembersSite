@@ -77,7 +77,7 @@ jobs:
             type=sha
           labels: |
             org.opencontainers.image.title=${{ steps.context.outputs.target }}
-            org.opencontainers.image.vendor=All-Japan Digital Creative Club UniPoroject
+            org.opencontainers.image.vendor=All-Japan Digital Creative Club UniProject
             org.opencontainers.image.licenses=AGPL-3.0
 
       - name: Build & Push
